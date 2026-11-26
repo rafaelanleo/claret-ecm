@@ -1,1 +1,7 @@
-{ "outputDirectory": "public", "regions": ["cdg1"] }
+{
+  "outputDirectory": "public",
+  "regions": ["cdg1"],
+  "rewrites": [
+    { "source": "/ecm/:path*", "destination": "https://juegosdeportivos.ecmadrid.org/:path*" }
+  ]
+}
