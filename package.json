@@ -1,1 +1,6 @@
-{ "name": "claret-ecm", "private": true, "engines": { "node": "22.x" } }
+{
+  "name": "claret-ecm",
+  "private": true,
+  "engines": { "node": "22.x" },
+  "dependencies": { "@vercel/blob": "^2.0.0" }
+}

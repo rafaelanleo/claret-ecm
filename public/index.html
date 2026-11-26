@@ -172,11 +172,11 @@ function pintar(){
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.t===estado.tab));
   const entry = datos[estado.eq];
   if(!entry){ $("#main").innerHTML = `<div class="empty">Cargando…</div>`; return; }
-  if(entry.error && !entry.data){ $("#main").innerHTML = `<div class="empty">No se pudo cargar.<br><small>${esc(entry.error)}</small></div>`; return; }
+  if(entry.error && !entry.data){ $("#main").innerHTML = `<div class="empty">No hay datos todavía.<br><small>${esc(entry.error)}</small><br><br>Pulsa <b>Actualizar</b> (arriba a la derecha).</div>`; return; }
   const d = entry.data;
   const html = estado.tab==="cal" ? vistaCalendario(d,cfg) : estado.tab==="res" ? vistaResultados(d,cfg) : vistaClasificacion(d,cfg);
   const act = new Date(d.actualizado);
-  $("#main").innerHTML = html + `<div class="foot">${entry.error?'<span class="warn">Sin conexión · datos guardados</span><br>':""}Actualizado ${act.toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · Datos de <a href="https://juegosdeportivos.ecmadrid.org" target="_blank" rel="noopener">ECM</a></div>`;
+  $("#main").innerHTML = html + `<div class="foot">${entry.error?'<span class="warn">Sin conexión · datos guardados en el móvil</span><br>':""}Actualizado ${act.toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · Datos de <a href="https://juegosdeportivos.ecmadrid.org" target="_blank" rel="noopener">ECM</a></div>`;
   const chips = $("#chips");
   if(chips){ chips.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{estado.jornadaRes=Number(c.dataset.j);pintar();}); const on=chips.querySelector(".on"); if(on) on.scrollIntoView({inline:"center",block:"nearest"}); }
 }
@@ -199,7 +199,8 @@ async function cargar(k, forzar){
 
 $("#seg").onclick = e => { const b=e.target.closest("button"); if(!b) return; estado.eq=b.dataset.k; estado.jornadaRes=null; ls.set("eq",estado.eq); pintar(); window.scrollTo(0,0); };
 $("#nav").onclick = e => { const b=e.target.closest("button"); if(!b) return; estado.tab=b.dataset.t; ls.set("tab",estado.tab); pintar(); window.scrollTo(0,0); };
-$("#refresh").onclick = () => { $("#refresh").textContent="…"; Promise.all(Object.keys(EQUIPOS).map(k=>cargar(k,true))).finally(()=>$("#refresh").textContent="Actualizar"); };
+// Los datos los descarga el atajo «Actualizar Claret» desde el iPhone (ECM no deja entrar a servidores).
+$("#refresh").onclick = () => { location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent("Actualizar Claret"); };
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") Object.keys(EQUIPOS).forEach(k=>cargar(k)); });
 pintar();
 Object.keys(EQUIPOS).forEach(k=>cargar(k));
