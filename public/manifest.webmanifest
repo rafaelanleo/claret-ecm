@@ -1,0 +1,12 @@
+{
+  "name": "Claret A · Juegos ECM",
+  "short_name": "Claret A",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#7a1f3d",
+  "theme_color": "#7a1f3d",
+  "lang": "es",
+  "icons": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
