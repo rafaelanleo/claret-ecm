@@ -27,9 +27,9 @@ module.exports = async (req, res) => {
   try {
     const cuerpo = await cuerpoCrudo(req);
     const g = Number(new URL(src).searchParams.get("IdGrupo"));
-    const { estado, viejos } = await leer(g);
+    const { estado } = await leer(g);
     aplicar(estado, src, cuerpo);
-    await guardar(g, estado, viejos);
+    await guardar(g, estado);
     res.status(200).json({ ok: true, grupo: g });
   } catch (e) {
     res.status(400).json({ error: e.message });
