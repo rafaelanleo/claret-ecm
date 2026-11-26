@@ -98,6 +98,8 @@ module.exports = async (req, res) => {
       clasificacion,
     });
   } catch (err) {
-    res.status(502).json({ error: "No se pudo leer la web de ECM: " + err.message });
+    const causa = err.cause ? ` (${err.cause.code || ""} ${err.cause.message || ""})` : "";
+    console.error("ECM fetch error", err, err.cause);
+    res.status(502).json({ error: "No se pudo leer la web de ECM: " + err.message + causa });
   }
 };
