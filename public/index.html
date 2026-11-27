@@ -8,198 +8,382 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Claret A">
-<meta name="theme-color" content="#7a1f3d">
+<meta name="theme-color" content="#07070c">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--claret:#7a1f3d;--claret-2:#9b2a50;--bg:#f3f1f2;--card:#fff;--txt:#1d1a1c;--mut:#7a7377;--line:#e7e2e5;--win:#1f8a4c;--loss:#c0392b;--draw:#8a7a1f}
-  @media (prefers-color-scheme: dark){:root{--bg:#121011;--card:#1d1a1c;--txt:#f2eef0;--mut:#a59ca1;--line:#2c272a}}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
-  header{position:sticky;top:0;z-index:5;background:var(--claret);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px}
-  .top{display:flex;align-items:center;justify-content:space-between}
-  h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
-  .sub{font-size:12.5px;opacity:.85;margin-top:2px}
-  .refresh{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:18px;padding:7px 12px;font-size:13px}
-  .seg{display:flex;background:rgba(0,0,0,.22);border-radius:10px;padding:3px;margin-top:12px}
-  .seg button{flex:1;border:0;background:transparent;color:#fff;font-weight:600;font-size:15px;padding:8px 0;border-radius:8px}
-  .seg button.on{background:#fff;color:var(--claret)}
-  main{padding:12px 12px calc(env(safe-area-inset-bottom) + 84px)}
-  nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-  nav button{flex:1;border:0;background:transparent;color:var(--mut);padding:9px 0 8px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px}
-  nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}
-  nav button.on{color:var(--claret)}
-  @media (prefers-color-scheme: dark){nav button.on{color:#e07a9c}}
-  .card{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-  .next{border:2px solid var(--claret)}
-  .tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--claret);margin-bottom:6px}
-  @media (prefers-color-scheme: dark){.tag{color:#e07a9c}}
-  .meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-bottom:8px}
-  .teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
-  .team{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13px;font-weight:600;gap:5px;min-width:0}
-  .team img{width:40px;height:40px;object-fit:contain;border-radius:6px;background:#fff}
-  .team.me{color:var(--claret)}
-  @media (prefers-color-scheme: dark){.team.me{color:#e07a9c}}
-  .score{font-size:24px;font-weight:800;min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
-  .score.pend{font-size:14px;font-weight:600;color:var(--mut)}
-  .place{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .place a{flex:none;color:#fff;background:var(--claret);text-decoration:none;font-weight:600;padding:6px 10px;border-radius:8px;font-size:12.5px}
-  .badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;color:#fff}
-  .b-W{background:var(--win)}.b-L{background:var(--loss)}.b-D{background:var(--draw)}
-  .warn{color:#b35c00;font-weight:600}
-  .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:16px;padding:6px 12px;font-size:13px;font-weight:600}
-  .chip.on{background:var(--claret);border-color:var(--claret);color:#fff}
-  .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
-  .row:last-child{border-bottom:0}
-  .row .l{text-align:right}.row .v{text-align:left}
-  .row .s{font-weight:800;font-variant-numeric:tabular-nums;min-width:54px;text-align:center}
-  .row .s.pend{font-weight:500;color:var(--mut);font-size:12px}
-  .row.me{background:rgba(122,31,61,.07);margin:0 -14px;padding:10px 14px}
-  .me-t{color:var(--claret);font-weight:700}
-  @media (prefers-color-scheme: dark){.me-t{color:#e07a9c}}
-  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-  th{font-size:11px;color:var(--mut);font-weight:600;text-align:center;padding:6px 2px;border-bottom:1px solid var(--line)}
-  td{text-align:center;padding:9px 2px;border-bottom:1px solid var(--line)}
-  td.eq{text-align:left;display:flex;align-items:center;gap:7px;font-weight:600}
-  td.eq img{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:4px;flex:none}
-  td.eq span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44vw}
-  tr.me td{background:rgba(122,31,61,.09)}
-  tr.me td.eq{color:var(--claret)}
-  @media (prefers-color-scheme: dark){tr.me td.eq{color:#e07a9c}}
-  td.pts{font-weight:800}
-  .empty{text-align:center;color:var(--mut);padding:30px 10px}
-  .foot{text-align:center;color:var(--mut);font-size:11.5px;margin-top:14px}
-  .foot a{color:var(--mut)}
-  .sec{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin:16px 4px 8px}
+:root{
+  --bg:#07070c; --bg2:#0f0f18; --card:#14141f; --card2:#1b1b29; --line:rgba(255,255,255,.07);
+  --txt:#f5f5fa; --mut:#8b8ba3; --win:#22c55e; --draw:#eab308; --loss:#ef4444;
+  --a1:#8b5cf6; --a2:#d946ef; --a3:#22d3ee; --on-a:#fff; --glow:rgba(168,85,247,.45);
+  --disp:"Barlow Condensed","SF Pro Display",system-ui,sans-serif;
+  --body:"Inter",-apple-system,system-ui,sans-serif;
+}
+body.rayo{ --a1:#facc15; --a2:#f97316; --a3:#fde047; --on-a:#111; --glow:rgba(250,204,21,.38); }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.35 var(--body);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;transition:background .4s}
+button{font:inherit;color:inherit}
+.bg-orb{position:fixed;inset:-30% -40% auto auto;width:120vw;height:120vw;border-radius:50%;
+  background:radial-gradient(circle at center,var(--glow),transparent 62%);filter:blur(10px);opacity:.55;pointer-events:none;z-index:0;transition:background .5s}
+.wrap{position:relative;z-index:1;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 110px);max-width:560px;margin:0 auto}
+
+/* ---------- cabecera ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.brand{display:flex;flex-direction:column}
+.brand small{font:700 11px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.brand h1{margin:4px 0 0;font:italic 900 34px/0.9 var(--disp);letter-spacing:.01em;text-transform:uppercase}
+.brand h1 span{background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn-upd{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.05);backdrop-filter:blur(12px);
+  border-radius:999px;padding:9px 14px;font-weight:700;font-size:13px}
+.btn-upd svg{width:16px;height:16px}
+
+/* ---------- selector de equipo ---------- */
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.tm{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;transition:transform .2s,border-color .3s,background .3s}
+.tm:active{transform:scale(.97)}
+.tm .emo{font-size:34px;line-height:1;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:rgba(255,255,255,.06);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.tm .lbl{font:italic 800 20px/1 var(--disp);text-transform:uppercase}
+.tm .cat{font-size:11.5px;color:var(--mut);margin-top:3px;font-weight:600}
+.tm.on{border-color:transparent;background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--on-a);box-shadow:0 10px 30px -8px var(--glow)}
+.tm.on .cat{color:inherit;opacity:.8}
+.tm.on .emo{background:rgba(255,255,255,.22);transform:rotate(-8deg) scale(1.08)}
+.tm[data-k="mago"].on{--a1:#8b5cf6;--a2:#d946ef;--on-a:#fff}
+.tm[data-k="rayo"].on{--a1:#facc15;--a2:#f97316;--on-a:#111}
+
+/* ---------- hero próximo partido ---------- */
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:18px 18px 16px;background:
+  radial-gradient(120% 90% at 100% 0%,var(--a2) 0%,transparent 55%),
+  radial-gradient(120% 90% at 0% 100%,var(--a1) 0%,transparent 60%),#15121f;
+  box-shadow:0 20px 50px -20px var(--glow);margin-bottom:14px;color:var(--on-a)}
+body.rayo .hero{background:radial-gradient(120% 90% at 100% 0%,#f97316 0%,transparent 55%),radial-gradient(120% 90% at 0% 100%,#facc15 0%,transparent 60%),#2a2108}
+.hero::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px);pointer-events:none}
+.hero .kick{display:flex;justify-content:space-between;align-items:center;font:800 11px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;opacity:.9}
+.pill{display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.28);padding:6px 10px;border-radius:999px;font-weight:800;letter-spacing:.08em}
+.hero .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:18px 0 14px;position:relative;z-index:1}
+.side{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-width:0}
+.crest{width:64px;height:64px;border-radius:20px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.crest img{width:82%;height:82%;object-fit:contain}
+.side .nm{font:italic 800 17px/1.02 var(--disp);text-transform:uppercase;max-width:130px}
+.side.me .nm{font-weight:900}
+.mid{text-align:center}
+.mid .time{font:italic 900 40px/0.9 var(--disp)}
+.mid .day{font:800 12px/1 var(--body);text-transform:uppercase;letter-spacing:.08em;opacity:.85;margin-top:6px}
+.count{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.count div{background:rgba(0,0,0,.28);border-radius:10px;padding:5px 7px;min-width:40px}
+.count b{display:block;font:italic 900 20px/1 var(--disp)}
+.count span{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.venue{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(0,0,0,.25);border-radius:18px;padding:10px 10px 10px 14px}
+.venue .v1{font-weight:700;font-size:13px}
+.venue .v2{font-size:12px;opacity:.8}
+.go{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--on-a);color:#111;text-decoration:none;font-weight:800;font-size:13px;padding:10px 14px;border-radius:14px}
+body.rayo .go{background:#111;color:#facc15}
+.go svg{width:16px;height:16px}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:22px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px 8px;text-align:center}
+.st b{display:block;font:italic 900 28px/1 var(--disp)}
+.st b.grad{background:linear-gradient(180deg,var(--a3),var(--a1));-webkit-background-clip:text;background-clip:text;color:transparent}
+.st span{font-size:10px;font-weight:700;color:var(--mut);letter-spacing:.1em;text-transform:uppercase}
+.form{display:flex;gap:4px;justify-content:center;margin-top:5px;min-height:18px}
+.f{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;font:800 10px/1 var(--body);color:#fff}
+.f.W{background:var(--win)}.f.D{background:var(--draw);color:#111}.f.L{background:var(--loss)}.f.N{background:var(--card2)}
+
+/* ---------- secciones ---------- */
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:6px 4px 10px}
+.sec h2{margin:0;font:italic 900 24px/1 var(--disp);text-transform:uppercase;letter-spacing:.01em}
+.sec span{font-size:12px;color:var(--mut);font-weight:600}
+
+/* fila calendario */
+.fx{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 12px;margin-bottom:8px}
+.date{text-align:center;border-radius:14px;background:var(--card2);padding:6px 0}
+.date b{display:block;font:italic 900 24px/1 var(--disp)}
+.date span{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.opp{display:flex;align-items:center;gap:10px;min-width:0}
+.mini{width:36px;height:36px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none;overflow:hidden}
+.mini img{width:80%;height:80%;object-fit:contain}
+.opp .t{min-width:0}
+.opp .t b{display:block;font:italic 800 17px/1.05 var(--disp);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opp .t span{font-size:11.5px;color:var(--mut);font-weight:600}
+.ha{font:800 10px/1 var(--body);letter-spacing:.08em;padding:4px 6px;border-radius:6px;margin-right:4px}
+.ha.L{background:linear-gradient(90deg,var(--a1),var(--a2));color:var(--on-a)}
+.ha.V{background:var(--card2);color:var(--mut)}
+.res{font:italic 900 22px/1 var(--disp);text-align:right;min-width:52px}
+.res small{display:block;font:800 10px/1 var(--body);letter-spacing:.08em;margin-top:4px}
+.res.W small{color:var(--win)}.res.D small{color:var(--draw)}.res.L small{color:var(--loss)}
+.res.p{font-size:17px;color:var(--mut)}
+.warnc{color:#fb923c}
+.map{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--card2);color:var(--txt)}
+.map svg{width:18px;height:18px}
+
+/* chips jornadas */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:center;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:8px 12px;text-align:center;min-width:58px}
+.chip b{display:block;font:italic 900 20px/1 var(--disp)}
+.chip span{font-size:9.5px;font-weight:800;letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
+.chip.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--on-a);border-color:transparent;box-shadow:0 8px 20px -8px var(--glow)}
+.chip.on span{color:inherit;opacity:.8}
+
+/* tarjetas resultado */
+.mc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 14px;margin-bottom:8px}
+.mc.me{border:none;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--a1),var(--a2)) border-box;border:1.5px solid transparent;box-shadow:0 10px 30px -14px var(--glow)}
+.mc .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.tmn{display:flex;align-items:center;gap:8px;min-width:0}
+.tmn.r{flex-direction:row-reverse;text-align:right}
+.tmn b{font:italic 800 15px/1.05 var(--disp);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tmn.lose b{opacity:.5}
+.tmn.claret b{background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sc{display:flex;align-items:center;gap:4px}
+.sc b{min-width:34px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--card2);font:italic 900 26px/1 var(--disp)}
+.sc b.win{background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--on-a)}
+.sc i{color:var(--mut);font-style:normal}
+.sc.p{font:800 11px/1 var(--body);letter-spacing:.08em;color:var(--mut);text-transform:uppercase;background:var(--card2);padding:10px;border-radius:12px}
+.mc .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);font-weight:600;margin-top:9px}
+
+/* clasificación */
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:6px;overflow:hidden}
+.th,.tr{display:grid;grid-template-columns:30px 1fr 28px 34px 40px;align-items:center;gap:6px;padding:0 10px}
+.th{height:34px;font:800 10px/1 var(--body);letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
+.th div:nth-child(n+3),.tr div:nth-child(n+3){text-align:center}
+.tr{height:56px;border-radius:16px;position:relative;font-variant-numeric:tabular-nums}
+.tr+.tr{margin-top:2px}
+.tr .pos{font:italic 900 22px/1 var(--disp);color:var(--mut)}
+.tr.top .pos{color:var(--txt)}
+.tr.top::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--a3)}
+.tr .eq{display:flex;align-items:center;gap:9px;min-width:0}
+.tr .eq b{font:italic 800 16px/1.05 var(--disp);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .eq .form{justify-content:flex-start;margin-top:4px}
+.tr .eq .f{width:12px;height:12px;border-radius:4px;font-size:0}
+.tr .n{font-weight:700;font-size:13px;color:var(--mut)}
+.tr .pts{font:italic 900 24px/1 var(--disp)}
+.tr.me{background:linear-gradient(90deg,var(--a1),var(--a2));color:var(--on-a);box-shadow:0 10px 24px -10px var(--glow)}
+.tr.me .pos,.tr.me .n{color:inherit}
+.tr.me::before{display:none}
+.legend{display:flex;gap:14px;justify-content:center;font-size:11px;color:var(--mut);font-weight:600;margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* barra inferior */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5;display:flex;gap:4px;padding:6px;
+  background:rgba(20,20,31,.72);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--line);border-radius:26px;box-shadow:0 20px 40px -10px rgba(0,0,0,.6)}
+nav button{border:0;background:transparent;color:var(--mut);display:flex;align-items:center;gap:7px;padding:12px 16px;border-radius:20px;font-weight:800;font-size:13px;transition:all .25s}
+nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button span{display:none}
+nav button.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--on-a)}
+nav button.on span{display:inline}
+
+.empty{text-align:center;color:var(--mut);padding:50px 20px;line-height:1.6}
+.foot{text-align:center;color:var(--mut);font-size:11px;margin-top:20px;font-weight:500}
+.foot a{color:var(--mut)}
+.anim{animation:up .35s cubic-bezier(.2,.8,.2,1) both}
+.anim > *{animation:up .4s cubic-bezier(.2,.8,.2,1) both}
+.anim > *:nth-child(2){animation-delay:.04s}.anim > *:nth-child(3){animation-delay:.08s}.anim > *:nth-child(4){animation-delay:.12s}.anim > *:nth-child(n+5){animation-delay:.16s}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.anim,.anim>*{animation:none}}
 </style>
 </head>
 <body>
-<header>
+<div class="bg-orb"></div>
+<div class="wrap">
   <div class="top">
-    <div><h1 id="title">Claret A</h1><div class="sub" id="subtitle"></div></div>
-    <button class="refresh" id="refresh">Actualizar</button>
+    <div class="brand"><small>Juegos ECM · Fútbol Sala</small><h1>Claret <span>A</span></h1></div>
+    <button class="btn-upd" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>Actualizar</button>
   </div>
-  <div class="seg" id="seg">
-    <button data-k="ladis">LADIS</button>
-    <button data-k="lillo">LILLO</button>
+  <div class="switch" id="seg">
+    <button class="tm" data-k="mago"><div class="emo">🧙‍♂️</div><div><div class="lbl">Prebenjamín</div><div class="cat">Mixto · Grupo 4</div></div></button>
+    <button class="tm" data-k="rayo"><div class="emo">⚡</div><div><div class="lbl">Benjamín</div><div class="cat">Mixto · Grupo 4</div></div></button>
   </div>
-</header>
-<main id="main"><div class="empty">Cargando…</div></main>
+  <main id="main"><div class="empty">Cargando…</div></main>
+</div>
 <nav id="nav">
-  <button data-t="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
-  <button data-t="res"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg>Resultados</button>
-  <button data-t="cla"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Clasificación</button>
+  <button data-t="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Partidos</span></button>
+  <button data-t="res"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z"/></svg><span>Resultados</span></button>
+  <button data-t="cla"><svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V4M18 20v-6"/></svg><span>Tabla</span></button>
 </nav>
 <script>
 const EQUIPOS = {
-  ladis: { nombre: "LADIS", grupo: 162, idEquipo: 189, desc: "Fútbol Sala · Prebenjamín Mixto · Grupo 4" },
-  lillo: { nombre: "LILLO", grupo: 170, idEquipo: 193, desc: "Fútbol Sala · Benjamín Mixto · Grupo 4" },
+  mago: { emoji: "🧙‍♂️", grupo: 162, idEquipo: 189, cat: "Prebenjamín Mixto · G4" },
+  rayo: { emoji: "⚡", grupo: 170, idEquipo: 193, cat: "Benjamín Mixto · G4" },
 };
 const ls = { get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}} };
-let estado = { eq: ls.get("eq","ladis"), tab: ls.get("tab","cal"), jornadaRes: null };
+let eqGuardado = ls.get("eq","mago"); if(eqGuardado==="ladis") eqGuardado="mago"; if(eqGuardado==="lillo") eqGuardado="rayo";
+let estado = { eq: EQUIPOS[eqGuardado]?eqGuardado:"mago", tab: ls.get("tab","cal"), jornadaRes: null };
 const datos = {};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const nombre = s => String(s||"").replace(/"/g,"");
-const DIAS=["dom","lun","mar","mié","jue","vie","sáb"], MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-function fecha(iso){ if(!iso) return {d:"Fecha por confirmar",h:""}; const [f,t]=iso.split("T"); const [y,m,dd]=f.split("-").map(Number); const dt=new Date(y,m-1,dd); const hh=(t||"00:00").slice(0,5); return { d:`${DIAS[dt.getDay()]} ${dd} ${MESES[m-1]}`, h: hh==="00:00" ? "Hora por confirmar" : hh+" h", ts: new Date(y,m-1,dd,...hh.split(":").map(Number)).getTime(), sinHora: hh==="00:00" }; }
-const img = u => u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<img alt="" style="visibility:hidden">`;
+const nombre = s => String(s||"").replace(/"/g,"").replace(/\s+/g," ").trim();
+const DIAS=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"], MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+function fecha(iso){
+  if(!iso) return {d:"Por confirmar",h:"",ts:0,sinHora:true,dia:"–",mes:"",dsem:""};
+  const [f,t]=iso.split("T"); const [y,m,dd]=f.split("-").map(Number); const dt=new Date(y,m-1,dd);
+  const hh=(t||"00:00").slice(0,5); const sinHora = hh==="00:00";
+  return { d:`${DIAS[dt.getDay()]} ${dd} ${MESES[m-1]}`, h: sinHora?"Por confirmar":hh, ts:new Date(y,m-1,dd,...hh.split(":").map(Number)).getTime(), sinHora, dia:dd, mes:MESES[m-1], dsem:DIAS[dt.getDay()] };
+}
+const crest = (u, cls="crest") => `<div class="${cls}">${u?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div>`;
+const ICO_MAP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
 function mapa(p){ const q=encodeURIComponent(p.direccion||p.campo||""); return p.lat&&p.lon ? `https://maps.apple.com/?q=${q}&ll=${p.lat},${p.lon}` : `https://maps.apple.com/?q=${q}`; }
-function resultadoPara(p, id){ if(!p.jugado) return null; const mine = p.idLocal===id ? p.golesLocal : p.golesVisitante; const other = p.idLocal===id ? p.golesVisitante : p.golesLocal; return mine>other?"W":mine<other?"L":"D"; }
 const ESTADOS_NORMALES = /^(Pendiente de Jugar|Disputado)/i;
+function resultadoPara(p, id){ if(!p.jugado) return null; const a = p.idLocal===id ? p.golesLocal : p.golesVisitante; const b = p.idLocal===id ? p.golesVisitante : p.golesLocal; return a>b?"W":a<b?"L":"D"; }
+const TXT = {W:"Victoria",D:"Empate",L:"Derrota"};
+const LET = {W:"V",D:"E",L:"D"};
 
-function tarjeta(p, id, opts={}){
-  const f=fecha(p.fecha); const r=resultadoPara(p,id);
-  const badge = r ? `<span class="badge b-${r}">${r==="W"?"Victoria":r==="L"?"Derrota":"Empate"}</span>` : "";
-  const aviso = !ESTADOS_NORMALES.test(p.estado||"") ? `<div class="warn" style="font-size:12.5px;margin-top:8px">${esc(p.estado)}</div>` : "";
-  return `<div class="card ${opts.next?"next":""}">
-    ${opts.next?`<div class="tag">Próximo partido</div>`:""}
-    <div class="meta"><span>Jornada ${p.jornada} · ${esc(f.d)}</span><span class="${f.sinHora?"warn":""}">${esc(p.jugado?"":f.h)}</span></div>
-    <div class="teams">
-      <div class="team ${p.idLocal===id?"me":""}">${img(p.escudoLocal)}${esc(nombre(p.local))}</div>
-      <div class="score ${p.jugado?"":"pend"}">${p.jugado?`${p.golesLocal} – ${p.golesVisitante}`:"vs"}</div>
-      <div class="team ${p.idVisitante===id?"me":""}">${img(p.escudoVisitante)}${esc(nombre(p.visitante))}</div>
+function todos(d){ return d.jornadas.flatMap(j=>j.partidos); }
+function forma(d, id, n=5){
+  return todos(d).filter(p=>p.jugado&&(p.idLocal===id||p.idVisitante===id))
+    .sort((a,b)=>fecha(a.fecha).ts-fecha(b.fecha).ts).slice(-n).map(p=>resultadoPara(p,id));
+}
+const formaHtml = arr => `<div class="form">${arr.length?arr.map(r=>`<i class="f ${r}">${LET[r]}</i>`).join(""):`<i class="f N"></i><i class="f N"></i><i class="f N"></i>`}</div>`;
+
+function hero(p, id){
+  const f=fecha(p.fecha); const local = p.idLocal===id;
+  let cuenta = "";
+  if(!f.sinHora){
+    const ms=f.ts-Date.now();
+    if(ms>0){ const dd=Math.floor(ms/864e5), hh=Math.floor(ms%864e5/36e5), mm=Math.floor(ms%36e5/6e4);
+      cuenta = `<div class="count"><div><b>${dd}</b><span>días</span></div><div><b>${hh}</b><span>horas</span></div><div><b>${mm}</b><span>min</span></div></div>`; }
+    else cuenta = `<div class="count"><div style="padding:6px 10px"><b>¡HOY!</b></div></div>`;
+  }
+  const aviso = !ESTADOS_NORMALES.test(p.estado||"") ? `<div class="pill" style="margin-top:10px">${esc(p.estado)}</div>` : "";
+  return `<section class="hero">
+    <div class="kick"><span class="pill">Próximo partido</span><span>Jornada ${p.jornada} · ${local?"En casa":"Fuera"}</span></div>
+    <div class="vs">
+      <div class="side ${local?"me":""}">${crest(p.escudoLocal)}<div class="nm">${esc(nombre(p.local))}</div></div>
+      <div class="mid"><div class="time">${esc(f.sinHora?"--:--":f.h)}</div><div class="day">${esc(f.d)}</div>${cuenta}</div>
+      <div class="side ${!local?"me":""}">${crest(p.escudoVisitante)}<div class="nm">${esc(nombre(p.visitante))}</div></div>
     </div>
-    ${badge?`<div style="text-align:center;margin-top:8px">${badge}</div>`:""}
     ${aviso}
-    ${!p.jugado?`<div class="place"><span>${esc(p.campo||"")}<br>${esc(p.direccion||"")}</span><a href="${mapa(p)}" target="_blank" rel="noopener">Cómo llegar</a></div>`:""}
+    <div class="venue"><div><div class="v1">${esc(p.campo||"Campo por confirmar")}</div><div class="v2">${esc(p.direccion||"")}</div></div>
+      <a class="go" href="${mapa(p)}" target="_blank" rel="noopener">${ICO_MAP}Ir</a></div>
+  </section>`;
+}
+
+function stats(d, id){
+  const fila = d.clasificacion.find(c=>c.idEquipo===id);
+  const fm = forma(d,id,5);
+  const s = (v,l,g)=>`<div class="st"><b class="${g?"grad":""}">${v}</b><span>${l}</span></div>`;
+  return `<section class="stats">
+    ${s(fila?fila.pos+"º":"–","Puesto",true)}
+    ${s(fila?fila.pts:"–","Puntos")}
+    ${s(fila?`${fila.gf}<small style="font-size:16px;opacity:.5">/${fila.gc}</small>`:"–","Goles")}
+    <div class="st" style="padding-top:13px">${formaHtml(fm)}<span style="display:block;margin-top:7px">Racha</span></div>
+  </section>`;
+}
+
+function filaCal(p, id){
+  const f=fecha(p.fecha); const local=p.idLocal===id;
+  const rival = local ? {n:p.visitante,e:p.escudoVisitante} : {n:p.local,e:p.escudoLocal};
+  const r = resultadoPara(p,id);
+  const mio = local?p.golesLocal:p.golesVisitante, suyo = local?p.golesVisitante:p.golesLocal;
+  const der = p.jugado ? `<div class="res ${r}">${mio}-${suyo}<small>${TXT[r]}</small></div>`
+    : (!ESTADOS_NORMALES.test(p.estado||"") ? `<div class="res p warnc" style="font-size:12px;font-family:var(--body);font-style:normal;font-weight:800">${esc(p.estado)}</div>`
+    : `<a class="map" href="${mapa(p)}" target="_blank" rel="noopener" aria-label="Cómo llegar">${ICO_MAP}</a>`);
+  return `<div class="fx">
+    <div class="date"><b>${f.dia}</b><span>${esc(f.mes)}</span></div>
+    <div class="opp">${crest(rival.e,"mini")}<div class="t"><b>${esc(nombre(rival.n))}</b><span><i class="ha ${local?"L":"V"}" style="font-style:normal">${local?"LOCAL":"VISIT."}</i>${esc(f.dsem)} · ${p.jugado?"J"+p.jornada:esc(f.h)}</span></div></div>
+    ${der}
   </div>`;
 }
 
 function vistaCalendario(d, cfg){
-  const mios = d.jornadas.flatMap(j=>j.partidos).filter(p=>p.idLocal===cfg.idEquipo||p.idVisitante===cfg.idEquipo);
+  const id=cfg.idEquipo;
+  const mios = todos(d).filter(p=>p.idLocal===id||p.idVisitante===id);
   if(!mios.length) return `<div class="empty">No hay partidos publicados.</div>`;
   const ahora = Date.now() - 3*3600e3;
-  const pend = mios.filter(p=>!p.jugado).sort((a,b)=>(fecha(a.fecha).ts||0)-(fecha(b.fecha).ts||0));
-  const jug = mios.filter(p=>p.jugado).sort((a,b)=>(fecha(b.fecha).ts||0)-(fecha(a.fecha).ts||0));
-  const prox = pend.find(p=>(fecha(p.fecha).ts||0)>=ahora) || pend[0];
-  let h = "";
-  if(prox) h += tarjeta(prox, cfg.idEquipo, {next:true});
+  const pend = mios.filter(p=>!p.jugado).sort((a,b)=>fecha(a.fecha).ts-fecha(b.fecha).ts);
+  const jug = mios.filter(p=>p.jugado).sort((a,b)=>fecha(b.fecha).ts-fecha(a.fecha).ts);
+  const prox = pend.find(p=>fecha(p.fecha).ts>=ahora) || pend[0];
   const resto = pend.filter(p=>p!==prox);
-  if(resto.length) h += `<div class="sec">Próximos</div>` + resto.map(p=>tarjeta(p,cfg.idEquipo)).join("");
-  if(jug.length) h += `<div class="sec">Jugados</div>` + jug.map(p=>tarjeta(p,cfg.idEquipo)).join("");
+  let h = (prox?hero(prox,id):"") + stats(d,id);
+  if(resto.length) h += `<div class="sec"><h2>Próximos</h2><span>${resto.length} partidos</span></div>` + resto.map(p=>filaCal(p,id)).join("");
+  if(jug.length) h += `<div class="sec" style="margin-top:20px"><h2>Jugados</h2><span>${jug.length}</span></div>` + jug.map(p=>filaCal(p,id)).join("");
   return h;
 }
 
+function tarjetaRes(p, id){
+  const me = p.idLocal===id||p.idVisitante===id; const f=fecha(p.fecha);
+  const gl=p.golesLocal, gv=p.golesVisitante;
+  const lw = p.jugado && gl>gv, vw = p.jugado && gv>gl;
+  const centro = p.jugado ? `<div class="sc"><b class="${lw?"win":""}">${gl}</b><i>–</i><b class="${vw?"win":""}">${gv}</b></div>`
+    : `<div class="sc p">${ESTADOS_NORMALES.test(p.estado||"")?esc(f.sinHora?"Pend.":f.h):esc(p.estado)}</div>`;
+  return `<div class="mc ${me?"me":""}">
+    <div class="row">
+      <div class="tmn ${p.jugado&&vw?"lose":""} ${p.idLocal===id?"claret":""}">${crest(p.escudoLocal,"mini")}<b>${esc(nombre(p.local))}</b></div>
+      ${centro}
+      <div class="tmn r ${p.jugado&&lw?"lose":""} ${p.idVisitante===id?"claret":""}">${crest(p.escudoVisitante,"mini")}<b>${esc(nombre(p.visitante))}</b></div>
+    </div>
+    <div class="meta"><span>${esc(f.d)}${!p.jugado&&!f.sinHora?" · "+esc(f.h):""}</span><span>${esc(p.campo||"")}</span></div>
+  </div>`;
+}
+
 function vistaResultados(d, cfg){
+  const id=cfg.idEquipo;
   const conJugados = d.jornadas.filter(j=>j.partidos.some(p=>p.jugado));
   const def = conJugados.length ? conJugados[conJugados.length-1].numero : (d.jornadas[0]||{}).numero;
   const sel = estado.jornadaRes && d.jornadas.some(j=>j.numero===estado.jornadaRes) ? estado.jornadaRes : def;
   const j = d.jornadas.find(x=>x.numero===sel);
-  const chips = d.jornadas.map(x=>`<button class="chip ${x.numero===sel?"on":""}" data-j="${x.numero}">J${x.numero}</button>`).join("");
   if(!j) return `<div class="empty">Sin jornadas.</div>`;
-  const f = fecha(j.fecha);
-  const filas = j.partidos.map(p=>{
-    const me = p.idLocal===cfg.idEquipo||p.idVisitante===cfg.idEquipo;
-    const s = p.jugado ? `${p.golesLocal} – ${p.golesVisitante}` : (!ESTADOS_NORMALES.test(p.estado||"") ? esc(p.estado) : "Pendiente");
-    return `<div class="row ${me?"me":""}"><div class="l ${p.idLocal===cfg.idEquipo?"me-t":""}">${esc(nombre(p.local))}</div><div class="s ${p.jugado?"":"pend"}">${s}</div><div class="v ${p.idVisitante===cfg.idEquipo?"me-t":""}">${esc(nombre(p.visitante))}</div></div>`;
-  }).join("");
-  return `<div class="chips" id="chips">${chips}</div><div class="card"><div class="meta"><span>Jornada ${j.numero}</span><span>${esc(f.d)}</span></div>${filas||'<div class="empty">Sin partidos</div>'}</div>`;
+  const chips = d.jornadas.map(x=>{ const f=fecha(x.fecha); return `<button class="chip ${x.numero===sel?"on":""}" data-j="${x.numero}"><b>J${x.numero}</b><span>${f.dia} ${esc(f.mes)}</span></button>`; }).join("");
+  const orden = [...j.partidos].sort((a,b)=>((b.idLocal===id||b.idVisitante===id)-(a.idLocal===id||a.idVisitante===id)) || (fecha(a.fecha).ts-fecha(b.fecha).ts));
+  return `<div class="sec"><h2>Jornada ${j.numero}</h2><span>${esc(fecha(j.fecha).d)}</span></div>
+    <div class="chips" id="chips">${chips}</div>
+    ${orden.map(p=>tarjetaRes(p,id)).join("")||'<div class="empty">Sin partidos</div>'}`;
 }
 
 function vistaClasificacion(d, cfg){
+  const id=cfg.idEquipo;
   if(!d.clasificacion.length) return `<div class="empty">Clasificación no disponible.</div>`;
-  const filas = d.clasificacion.map(c=>`<tr class="${c.idEquipo===cfg.idEquipo?"me":""}"><td>${c.pos}</td><td class="eq">${c.escudo?`<img src="${esc(c.escudo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:""}<span>${esc(nombre(c.equipo))}</span></td><td>${c.pj}</td><td>${c.g}</td><td>${c.e}</td><td>${c.p}</td><td>${c.dif>0?"+":""}${c.dif}</td><td class="pts">${c.pts}</td></tr>`).join("");
-  return `<div class="card" style="padding:6px 10px"><table><thead><tr><th>#</th><th style="text-align:left">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+  const filas = d.clasificacion.map(c=>`<div class="tr ${c.idEquipo===id?"me":""} ${c.pos<=3?"top":""}">
+    <div class="pos">${c.pos}</div>
+    <div class="eq">${crest(c.escudo,"mini")}<div style="min-width:0"><b>${esc(nombre(c.equipo))}</b>${formaHtml(forma(d,c.idEquipo,5))}</div></div>
+    <div class="n">${c.pj}</div><div class="n">${c.dif>0?"+":""}${c.dif}</div><div class="pts">${c.pts}</div>
+  </div>`).join("");
+  return `<div class="sec"><h2>Clasificación</h2><span>Grupo 4</span></div>
+    <div class="tbl"><div class="th"><div>#</div><div>Equipo</div><div>PJ</div><div>DG</div><div>Pts</div></div>${filas}</div>
+    <div class="legend"><span><i style="background:var(--win)"></i>Victoria</span><span><i style="background:var(--draw)"></i>Empate</span><span><i style="background:var(--loss)"></i>Derrota</span></div>`;
 }
 
-function pintar(){
+function pintar(animar=true){
   const cfg = EQUIPOS[estado.eq];
-  $("#title").textContent = `Claret A · ${cfg.nombre}`;
-  $("#subtitle").textContent = cfg.desc;
-  document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on", b.dataset.k===estado.eq));
+  document.body.classList.toggle("rayo", estado.eq==="rayo");
+  document.querySelectorAll("#seg .tm").forEach(b=>b.classList.toggle("on", b.dataset.k===estado.eq));
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.t===estado.tab));
   const entry = datos[estado.eq];
-  if(!entry){ $("#main").innerHTML = `<div class="empty">Cargando…</div>`; return; }
-  if(entry.error && !entry.data){ $("#main").innerHTML = `<div class="empty">No hay datos todavía.<br><small>${esc(entry.error)}</small><br><br>Pulsa <b>Actualizar</b> (arriba a la derecha).</div>`; return; }
+  const main = $("#main");
+  if(!entry){ main.innerHTML = `<div class="empty">Cargando…</div>`; return; }
+  if(entry.error && !entry.data){ main.innerHTML = `<div class="empty">No hay datos todavía.<br><small>${esc(entry.error)}</small><br><br>Pulsa <b>Actualizar</b>.</div>`; return; }
   const d = entry.data;
   const html = estado.tab==="cal" ? vistaCalendario(d,cfg) : estado.tab==="res" ? vistaResultados(d,cfg) : vistaClasificacion(d,cfg);
   const act = new Date(d.actualizado);
-  $("#main").innerHTML = html + `<div class="foot">${entry.error?'<span class="warn">Sin conexión · datos guardados en el móvil</span><br>':""}Actualizado ${act.toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · Datos de <a href="https://juegosdeportivos.ecmadrid.org" target="_blank" rel="noopener">ECM</a></div>`;
+  main.className = animar ? "" : main.className;
+  main.innerHTML = `<div class="${animar?"anim":""}">${html}</div><div class="foot">${entry.error?'<span class="warnc">Sin conexión · datos guardados</span><br>':""}Actualizado ${act.toLocaleString("es-ES",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · Datos de <a href="https://juegosdeportivos.ecmadrid.org" target="_blank" rel="noopener">ECM</a></div>`;
   const chips = $("#chips");
   if(chips){ chips.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{estado.jornadaRes=Number(c.dataset.j);pintar();}); const on=chips.querySelector(".on"); if(on) on.scrollIntoView({inline:"center",block:"nearest"}); }
 }
 
-async function cargar(k, forzar){
+async function cargar(k){
   const cfg = EQUIPOS[k];
-  const cache = ls.get("d_"+k, null);
+  const cache = ls.get("d_"+cfg.grupo, null);
   if(cache && !datos[k]) datos[k] = { data: cache };
   if(k===estado.eq) pintar();
   try{
-    const r = await fetch(`/api/team?g=${cfg.grupo}${forzar?"&t="+Date.now():""}`, {cache: forzar?"no-store":"default"});
+    const r = await fetch(`/api/team?g=${cfg.grupo}`, {cache:"no-store"});
     const j = await r.json();
     if(!r.ok) throw new Error(j.error||("Error "+r.status));
-    datos[k] = { data: j }; ls.set("d_"+k, j);
+    const cambio = !datos[k] || !datos[k].data || datos[k].data.actualizado!==j.actualizado;
+    datos[k] = { data: j }; ls.set("d_"+cfg.grupo, j);
+    if(k===estado.eq && cambio) pintar(false);
   }catch(e){
     datos[k] = { data: (datos[k]||{}).data || cache, error: e.message };
+    if(k===estado.eq) pintar(false);
   }
-  if(k===estado.eq) pintar();
 }
 
-$("#seg").onclick = e => { const b=e.target.closest("button"); if(!b) return; estado.eq=b.dataset.k; estado.jornadaRes=null; ls.set("eq",estado.eq); pintar(); window.scrollTo(0,0); };
-$("#nav").onclick = e => { const b=e.target.closest("button"); if(!b) return; estado.tab=b.dataset.t; ls.set("tab",estado.tab); pintar(); window.scrollTo(0,0); };
+$("#seg").onclick = e => { const b=e.target.closest(".tm"); if(!b||b.dataset.k===estado.eq) return; estado.eq=b.dataset.k; estado.jornadaRes=null; ls.set("eq",estado.eq); pintar(); };
+$("#nav").onclick = e => { const b=e.target.closest("button"); if(!b) return; estado.tab=b.dataset.t; ls.set("tab",estado.tab); pintar(); window.scrollTo({top:0,behavior:"smooth"}); };
 // Los datos los descarga el atajo «Actualizar Claret» desde el iPhone (ECM no deja entrar a servidores).
 $("#refresh").onclick = () => { location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent("Actualizar Claret"); };
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") Object.keys(EQUIPOS).forEach(k=>cargar(k)); });
