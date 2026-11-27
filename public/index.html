@@ -59,7 +59,8 @@ button{font:inherit;color:inherit}
   radial-gradient(120% 90% at 100% 0%,var(--a2) 0%,transparent 55%),
   radial-gradient(120% 90% at 0% 100%,var(--a1) 0%,transparent 60%),#15121f;
   box-shadow:0 20px 50px -20px var(--glow);margin-bottom:14px;color:var(--on-a)}
-body.rayo .hero{background:radial-gradient(120% 90% at 100% 0%,#f97316 0%,transparent 55%),radial-gradient(120% 90% at 0% 100%,#facc15 0%,transparent 60%),#2a2108}
+body.rayo .hero{background:radial-gradient(120% 100% at 100% 0%,#fb923c 0%,transparent 60%),linear-gradient(150deg,#fde047 0%,#facc15 45%,#f59e0b 100%)}
+body.rayo .hero::after{background:repeating-linear-gradient(115deg,rgba(0,0,0,.05) 0 2px,transparent 2px 14px)}
 .hero::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px);pointer-events:none}
 .hero .kick{display:flex;justify-content:space-between;align-items:center;font:800 11px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;opacity:.9}
 .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.28);padding:6px 10px;border-radius:999px;font-weight:800;letter-spacing:.08em}
@@ -280,6 +281,7 @@ function filaCal(p, id){
   const mio = local?p.golesLocal:p.golesVisitante, suyo = local?p.golesVisitante:p.golesLocal;
   const der = p.jugado ? `<div class="res ${r}">${mio}-${suyo}<small>${TXT[r]}</small></div>`
     : (!ESTADOS_NORMALES.test(p.estado||"") ? `<div class="res p warnc" style="font-size:12px;font-family:var(--body);font-style:normal;font-weight:800">${esc(p.estado)}</div>`
+    : (f.ts && f.ts < Date.now()-2*3600e3) ? `<div class="res p" style="font-size:11px;font-family:var(--body);font-style:normal;font-weight:800;line-height:1.2">Sin<br>resultado</div>`
     : `<a class="map" href="${mapa(p)}" target="_blank" rel="noopener" aria-label="Cómo llegar">${ICO_MAP}</a>`);
   return `<div class="fx">
     <div class="date"><b>${f.dia}</b><span>${esc(f.mes)}</span></div>
@@ -296,9 +298,11 @@ function vistaCalendario(d, cfg){
   const pend = mios.filter(p=>!p.jugado).sort((a,b)=>fecha(a.fecha).ts-fecha(b.fecha).ts);
   const jug = mios.filter(p=>p.jugado).sort((a,b)=>fecha(b.fecha).ts-fecha(a.fecha).ts);
   const prox = pend.find(p=>fecha(p.fecha).ts>=ahora) || pend[0];
-  const resto = pend.filter(p=>p!==prox);
+  const resto = pend.filter(p=>p!==prox && fecha(p.fecha).ts>=ahora);
+  const sinRes = pend.filter(p=>p!==prox && fecha(p.fecha).ts<ahora);
   let h = (prox?hero(prox,id):"") + stats(d,id);
   if(resto.length) h += `<div class="sec"><h2>Próximos</h2><span>${resto.length} partidos</span></div>` + resto.map(p=>filaCal(p,id)).join("");
+  if(sinRes.length) h += `<div class="sec" style="margin-top:20px"><h2>Pendientes de resultado</h2><span>${sinRes.length}</span></div>` + sinRes.map(p=>filaCal(p,id)).join("");
   if(jug.length) h += `<div class="sec" style="margin-top:20px"><h2>Jugados</h2><span>${jug.length}</span></div>` + jug.map(p=>filaCal(p,id)).join("");
   return h;
 }
