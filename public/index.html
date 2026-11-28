@@ -808,7 +808,7 @@ marcarUI();
 if(estado.tab==="por"){ pintar(false); cargarPorra(); }
 Object.keys(EQUIPOS).forEach(k=>cargar(k));
 
-/* ---------------- Avisos de los lunes (Web Push) ---------------- */
+/* ---------------- Aviso el día del partido (Web Push) ---------------- */
 const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const enPantallaInicio = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
@@ -822,7 +822,7 @@ async function abrirAvisos(){
   let aviso="";
   if(!pushOk()||!enPantallaInicio()) aviso=`<p class="note" style="background:var(--tint);padding:10px 12px;border-radius:12px;color:var(--txt)">Para recibir avisos en el iPhone, la app tiene que estar en la pantalla de inicio: ábrela en Safari, Compartir → <b>Añadir a pantalla de inicio</b>, y activa los avisos desde ahí (iOS 16.4 o posterior).</p>`;
   else if(Notification.permission==="denied") aviso=`<p class="note" style="color:var(--loss)">Has bloqueado los avisos de esta app. Actívalos en Ajustes → Notificaciones → Claret A.</p>`;
-  abrirSheet(`<div class="rhead"><div><b>Aviso de los lunes</b><span>Cada lunes a mediodía: próximo partido, el tiempo previsto y cómo va la porra.</span></div></div>
+  abrirSheet(`<div class="rhead"><div><b>Aviso de partido</b><span>El día del partido, a primera hora: hora, lugar y rival.</span></div></div>
     <div style="margin:0 2px 10px"><span class="avstate ${activo?"on":""}">${activo?"Activados en este móvil":"Desactivados"}</span></div>
     ${aviso}
     <div class="list"><label class="chk">Prebenjamín<input type="checkbox" id="avPre" ${eqs.includes("pre")?"checked":""}></label><label class="chk">Benjamín<input type="checkbox" id="avBen" ${eqs.includes("ben")?"checked":""}></label></div>
@@ -844,7 +844,7 @@ async function activarAvisos(){
     if(!sub){ const {publicKey}=await (await fetch("/api/push")).json(); sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(publicKey)}); }
     const r=await fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accion:"suscribir",sub:sub.toJSON(),equipos:eqs})});
     const j=await r.json(); if(!r.ok) throw new Error(j.error);
-    ls.set("avisos",{equipos:eqs}); toast("Avisos activados: los lunes a mediodía"); marcarCampana(); abrirAvisos();
+    ls.set("avisos",{equipos:eqs}); toast("Avisos activados: el día de cada partido"); marcarCampana(); abrirAvisos();
   }catch(e){ err.textContent="No se pudo activar: "+e.message; }
 }
 async function desactivarAvisos(){

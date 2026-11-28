@@ -2,6 +2,6 @@
   "outputDirectory": "public",
   "regions": ["cdg1"],
   "functions": { "api/aviso.js": { "maxDuration": 300 } },
-  "crons": [{ "path": "/api/aviso", "schedule": "0 11 * * 1" }],
+  "crons": [{ "path": "/api/aviso", "schedule": "0 6 * * *" }],
   "headers": [{ "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }, { "key": "Service-Worker-Allowed", "value": "/" }] }]
 }
