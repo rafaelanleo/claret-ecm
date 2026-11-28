@@ -265,6 +265,11 @@ nav button{font-size:9.5px!important}
 .avstate{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 var(--body);padding:5px 8px;border-radius:7px;background:var(--card2);color:var(--mut)}
 .avstate.on{background:#dcfce7;color:#15803d}
 #avisosBtn.on{background:var(--acc);color:var(--on)}
+
+.psub{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#e4e4e9;border-radius:12px;padding:3px;margin:12px 0 10px}
+.psub button{border:0;background:transparent;padding:10px 0;border-radius:9px;font:800 15px/1 var(--disp);letter-spacing:.05em;text-transform:uppercase;color:var(--mut);transition:background .25s,color .25s}
+.psub button.on{background:var(--card);color:var(--txt);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.psub i{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:var(--on);font:700 11px/1 var(--body);margin-left:4px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -708,14 +713,17 @@ function vPorra(cfg){
   const yo=P.ranking.find(r=>r.yo);
   const abiertas=P.partidos.filter(p=>p.abierto).sort((a,b)=>a.cierre-b.cierre);
   const cerradas=P.partidos.filter(p=>!p.abierto && p.cierre && p.cierre<Date.now()).sort((a,b)=>b.cierre-a.cierre);
+  const sub=estado.porraSub||"apostar";
+  const pendientes=abiertas.filter(p=>!p.miPick).length;
   const ranking=P.ranking.map(r=>`<div class="rk ${r.yo?"me":""}"><div class="ps">${r.pos<=3&&r.pts>0?`<span class="medal m${r.pos}">${r.pos}</span>`:r.pos}</div><div class="nm">${esc(r.nombre)}</div><div class="n">${r.exactos}</div><div class="n">${r.signos}</div><div class="pt">${r.pts}</div></div>`).join("");
   return `<section class="pz-hero"><div class="k">Porra · ${esc(cfg.corto)}</div><h3>Hola, ${esc(P.yo?P.yo.nombre:porraSesion().nombre)} <button id="cambiarNombre" style="border:0;background:rgba(0,0,0,.12);color:inherit;font:700 11px/1 var(--body);padding:5px 8px;border-radius:7px;vertical-align:middle">Cambiar</button></h3>
     <div class="pz-stats"><div><b>${yo?yo.pos+"º":"–"}</b><span>Puesto</span></div><div><b>${yo?yo.pts:0}</b><span>Puntos</span></div><div><b>${yo?yo.exactos:0}</b><span>Exactos</span></div><div><b>${P.participantes}</b><span>Jugadores</span></div></div></section>
-    ${abiertas.length?`<div class="sec"><h2>Abiertas</h2><span>${abiertas.length}</span></div>${abiertas.map(p=>tarjetaAbierta(p,cfg.grupo)).join("")}`:`<div class="sec"><h2>Abiertas</h2></div><div class="empty" style="padding:20px">No hay partidos abiertos ahora mismo.</div>`}
-    <div class="sec"><h2>Clasificación de la porra</h2><span>${P.ranking.length} con pronósticos</span></div>
-    <div class="list"><div class="rk h"><div>#</div><div>Jugador</div><div>Exac.</div><div>Signo</div><div>Pts</div></div>${ranking||'<div class="empty" style="padding:16px">Nadie ha puntuado todavía.</div>'}</div>
+    <div class="psub"><button data-psub="apostar" class="${sub==="apostar"?"on":""}">Apostar${pendientes?` <i>${pendientes}</i>`:""}</button><button data-psub="ranking" class="${sub==="ranking"?"on":""}">Clasificación</button></div>
+    ${sub==="apostar"
+      ? (abiertas.length?abiertas.map(p=>tarjetaAbierta(p,cfg.grupo)).join(""):`<div class="empty" style="padding:24px">No hay partidos abiertos ahora mismo.</div>`)
+      : `<div class="list" style="margin-top:2px"><div class="rk h"><div>#</div><div>Jugador</div><div>Exac.</div><div>Signo</div><div>Pts</div></div>${ranking||'<div class="empty" style="padding:16px">Nadie ha puntuado todavía.</div>'}</div>
     <p class="note">Marcador exacto: 3 puntos. Aciertas ganador o empate: 1 punto. Empate en puntos: desempata quien tenga más exactos.</p>
-    ${cerradas.length?`<div class="sec"><h2>Cerradas</h2></div>${cerradas.map(tarjetaCerrada).join("")}`:""}`;
+    ${cerradas.length?`<div class="sec"><h2>Partidos cerrados</h2></div>${cerradas.map(tarjetaCerrada).join("")}`:""}`}`;
 }
 async function enviarPorra(form){
   const fd=Object.fromEntries(new FormData(form)); const err=$("#pErr"); const btn=form.querySelector("button[type=submit]");
@@ -797,6 +805,7 @@ document.addEventListener("click",e=>{
   const rv=t.closest("[data-rival]"); if(rv&&rv.dataset.rival){ fichaRival(Number(rv.dataset.rival)); return; }
   const sh=t.closest("[data-share]"); if(sh){ compartir(Number(sh.dataset.share)); return; }
   const ch=t.closest(".chip[data-j]"); if(ch){ estado.jornadaRes=Number(ch.dataset.j); pintar(true); return; }
+  const ps=t.closest("[data-psub]"); if(ps){ estado.porraSub=ps.dataset.psub; pintar(true); return; }
   const md=t.closest("[data-modo]"); if(md){ porraModo=md.dataset.modo; pintar(false); return; }
   const st=t.closest("[data-st]"); if(st){ const [pid,lado,dl]=st.dataset.st.split(":"); const b=borrador[pid]; b[lado]=Math.max(0,Math.min(30,b[lado]+Number(dl))); if(navigator.vibrate) navigator.vibrate(8); pintar(false); return; }
   const sv=t.closest("[data-save]"); if(sv){ guardarPick(Number(sv.dataset.save), sv); return; }
