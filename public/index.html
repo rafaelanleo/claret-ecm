@@ -258,6 +258,13 @@ details.picks summary::-webkit-details-marker{display:none}
 nav{width:min(360px,calc(100% - 24px))!important;grid-template-columns:repeat(5,1fr)!important}
 nav .ind{width:calc((100% - 8px)/5)!important}
 nav button{font-size:9.5px!important}
+
+.chk{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-top:1px solid var(--line);font-weight:600}
+.chk:first-child{border-top:0}
+.chk input{width:22px;height:22px;accent-color:var(--acc2,#ef4444)}
+.avstate{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 var(--body);padding:5px 8px;border-radius:7px;background:var(--card2);color:var(--mut)}
+.avstate.on{background:#dcfce7;color:#15803d}
+#avisosBtn.on{background:var(--acc);color:var(--on)}
 </style>
 </head>
 <body>
@@ -265,7 +272,7 @@ nav button{font-size:9.5px!important}
   <header>
     <div class="top">
       <div class="brand"><img src="/icon-180.png?v=3" alt=""><div><b>Claret A</b><small>Juegos ECM · Fútbol sala</small></div></div>
-      <button class="icon-btn" id="refresh" aria-label="Actualizar datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>Actualizar</button>
+      <div style="display:flex;gap:8px"><button class="icon-btn" id="avisosBtn" aria-label="Avisos" style="padding:0 10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button><button class="icon-btn" id="refresh" aria-label="Actualizar datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>Actualizar</button></div>
     </div>
     <div class="seg" id="seg"><div class="ind"></div><button data-k="pre">Prebenjamín</button><button data-k="ben">Benjamín</button></div>
   </header>
@@ -794,6 +801,58 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 marcarUI();
 if(estado.tab==="por"){ pintar(false); cargarPorra(); }
 Object.keys(EQUIPOS).forEach(k=>cargar(k));
+
+/* ---------------- Avisos de los lunes (Web Push) ---------------- */
+const pushOk = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const enPantallaInicio = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
+function b64(k){ const p="=".repeat((4-k.length%4)%4); const s=atob((k+p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from([...s].map(c=>c.charCodeAt(0))); }
+async function subActual(){ if(!pushOk()) return null; const reg=await navigator.serviceWorker.ready; return reg.pushManager.getSubscription(); }
+async function marcarCampana(){ try{ const s=await subActual(); $("#avisosBtn").classList.toggle("on", !!(s && ls.get("avisos",null))); }catch(e){} }
+async function abrirAvisos(){
+  const conf=ls.get("avisos",null); let s=null; try{ s=await subActual(); }catch(e){}
+  const activo=!!(s&&conf);
+  const eqs=conf?conf.equipos:[estado.eq];
+  let aviso="";
+  if(!pushOk()||!enPantallaInicio()) aviso=`<p class="note" style="background:var(--tint);padding:10px 12px;border-radius:12px;color:var(--txt)">Para recibir avisos en el iPhone, la app tiene que estar en la pantalla de inicio: ábrela en Safari, Compartir → <b>Añadir a pantalla de inicio</b>, y activa los avisos desde ahí (iOS 16.4 o posterior).</p>`;
+  else if(Notification.permission==="denied") aviso=`<p class="note" style="color:var(--loss)">Has bloqueado los avisos de esta app. Actívalos en Ajustes → Notificaciones → Claret A.</p>`;
+  abrirSheet(`<div class="rhead"><div><b>Aviso de los lunes</b><span>Cada lunes a mediodía: próximo partido, el tiempo previsto y cómo va la porra.</span></div></div>
+    <div style="margin:0 2px 10px"><span class="avstate ${activo?"on":""}">${activo?"Activados en este móvil":"Desactivados"}</span></div>
+    ${aviso}
+    <div class="list"><label class="chk">Prebenjamín<input type="checkbox" id="avPre" ${eqs.includes("pre")?"checked":""}></label><label class="chk">Benjamín<input type="checkbox" id="avBen" ${eqs.includes("ben")?"checked":""}></label></div>
+    <div style="display:grid;gap:8px;margin-top:12px">
+      <button class="btn" id="avOn" ${(!pushOk()||!enPantallaInicio())?"disabled":""}>${activo?"Guardar cambios":"Activar avisos"}</button>
+      ${activo?`<button class="btn ghost" id="avTest">Mandarme uno de prueba ahora</button><button class="btn ghost" id="avOff">Desactivar</button>`:""}
+    </div>
+    <p class="err" id="avErr"></p>`);
+}
+async function activarAvisos(){
+  const eqs=[$("#avPre").checked&&"pre",$("#avBen").checked&&"ben"].filter(Boolean);
+  const err=$("#avErr"); err.textContent="";
+  if(!eqs.length){ err.textContent="Elige al menos un equipo."; return; }
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=="granted"){ err.textContent="Sin permiso no puedo mandarte avisos."; return; }
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){ const {publicKey}=await (await fetch("/api/push")).json(); sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(publicKey)}); }
+    const r=await fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accion:"suscribir",sub:sub.toJSON(),equipos:eqs})});
+    const j=await r.json(); if(!r.ok) throw new Error(j.error);
+    ls.set("avisos",{equipos:eqs}); toast("Avisos activados: los lunes a mediodía"); marcarCampana(); abrirAvisos();
+  }catch(e){ err.textContent="No se pudo activar: "+e.message; }
+}
+async function desactivarAvisos(){
+  try{ const s=await subActual(); if(s){ await fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accion:"baja",endpoint:s.endpoint})}); await s.unsubscribe(); } }catch(e){}
+  ls.del("avisos"); toast("Avisos desactivados"); marcarCampana(); abrirAvisos();
+}
+async function pruebaAviso(){
+  const err=$("#avErr"); err.textContent="";
+  try{ const s=await subActual(); const r=await fetch("/api/push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accion:"prueba",endpoint:s&&s.endpoint})}); const j=await r.json(); if(!r.ok) throw new Error(j.error); toast("Enviado. Llegará en unos segundos"); }
+  catch(e){ err.textContent=e.message; }
+}
+$("#avisosBtn").onclick=abrirAvisos;
+document.addEventListener("click",e=>{ const id=e.target.id; if(id==="avOn") activarAvisos(); else if(id==="avOff") desactivarAvisos(); else if(id==="avTest") pruebaAviso(); });
+marcarCampana();
 
 </script>
 </body>
