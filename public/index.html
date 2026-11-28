@@ -655,18 +655,14 @@ async function cargarPorra(){
   if(estado.tab==="por") pintar(false);
 }
 function vPorraLogin(){
-  const nuevo=porraModo==="nuevo";
-  return `<section class="pz-hero"><div class="k">Porra del Claret A</div><h3>¿Quién la clava?</h3><p>Pronostica el resultado de cada partido antes de que empiece. ${'3'} puntos si aciertas el marcador exacto y 1 si aciertas quién gana o el empate. Los pronósticos de los demás se ven cuando cierra la porra.</p></section>
+  return `<section class="pz-hero"><div class="k">Porra del Claret A</div><h3>¿Quién la clava?</h3><p>Antes de cada partido, pon el resultado que crees. 3 puntos si clavas el marcador y 1 si aciertas quién gana o el empate. Sin dinero: solo gloria.</p></section>
   <div class="form-card">
-    <div class="tabs2"><button data-modo="nuevo" class="${nuevo?"on":""}">Soy nuevo</button><button data-modo="entrar" class="${!nuevo?"on":""}">Ya juego</button></div>
     <form id="fPorra" autocomplete="off">
-      ${nuevo?`<label class="fld"><span>Código del equipo</span><input name="codigo" required autocapitalize="characters" placeholder="Lo tienes en el grupo de WhatsApp"></label>`:""}
-      <label class="fld"><span>Tu nombre en la porra</span><input name="nombre" required maxlength="20" placeholder="Ej.: Rafa (papá de Hugo)"></label>
-      <label class="fld"><span>PIN de 4 números</span><input name="pin" required inputmode="numeric" pattern="\\d{4}" maxlength="4" placeholder="${nuevo?"Invéntate uno y recuérdalo":"Tu PIN"}"></label>
-      <button class="btn" type="submit">${nuevo?"Apuntarme":"Entrar"}</button>
+      <label class="fld"><span>¿Cómo te llamamos?</span><input name="nombre" required maxlength="20" placeholder="Ej.: Rafa (papá de Hugo)"></label>
+      <button class="btn" type="submit">Entrar en la porra</button>
       <p class="err" id="pErr"></p>
     </form>
-    <p class="note" style="margin:4px 0 0">${nuevo?"El PIN sirve para entrar desde otro móvil. Sin dinero: solo gloria.":"¿No recuerdas el PIN? Pídele a Rafa que te lo resetee."}</p>
+    <p class="note" style="margin:4px 0 0">Solo tu nombre. Este móvil se queda contigo: no hay contraseñas.</p>
   </div>`;
 }
 function tarjetaAbierta(p,g){
@@ -713,28 +709,38 @@ function vPorra(cfg){
   const abiertas=P.partidos.filter(p=>p.abierto).sort((a,b)=>a.cierre-b.cierre);
   const cerradas=P.partidos.filter(p=>!p.abierto && p.cierre && p.cierre<Date.now()).sort((a,b)=>b.cierre-a.cierre);
   const ranking=P.ranking.map(r=>`<div class="rk ${r.yo?"me":""}"><div class="ps">${r.pos<=3&&r.pts>0?`<span class="medal m${r.pos}">${r.pos}</span>`:r.pos}</div><div class="nm">${esc(r.nombre)}</div><div class="n">${r.exactos}</div><div class="n">${r.signos}</div><div class="pt">${r.pts}</div></div>`).join("");
-  return `<section class="pz-hero"><div class="k">Porra · ${esc(cfg.corto)}</div><h3>Hola, ${esc(P.yo?P.yo.nombre:porraSesion().nombre)}</h3>
+  return `<section class="pz-hero"><div class="k">Porra · ${esc(cfg.corto)}</div><h3>Hola, ${esc(P.yo?P.yo.nombre:porraSesion().nombre)} <button id="cambiarNombre" style="border:0;background:rgba(0,0,0,.12);color:inherit;font:700 11px/1 var(--body);padding:5px 8px;border-radius:7px;vertical-align:middle">Cambiar</button></h3>
     <div class="pz-stats"><div><b>${yo?yo.pos+"º":"–"}</b><span>Puesto</span></div><div><b>${yo?yo.pts:0}</b><span>Puntos</span></div><div><b>${yo?yo.exactos:0}</b><span>Exactos</span></div><div><b>${P.participantes}</b><span>Jugadores</span></div></div></section>
     ${abiertas.length?`<div class="sec"><h2>Abiertas</h2><span>${abiertas.length}</span></div>${abiertas.map(p=>tarjetaAbierta(p,cfg.grupo)).join("")}`:`<div class="sec"><h2>Abiertas</h2></div><div class="empty" style="padding:20px">No hay partidos abiertos ahora mismo.</div>`}
     <div class="sec"><h2>Clasificación de la porra</h2><span>${P.ranking.length} con pronósticos</span></div>
     <div class="list"><div class="rk h"><div>#</div><div>Jugador</div><div>Exac.</div><div>Signo</div><div>Pts</div></div>${ranking||'<div class="empty" style="padding:16px">Nadie ha puntuado todavía.</div>'}</div>
     <p class="note">Marcador exacto: 3 puntos. Aciertas ganador o empate: 1 punto. Empate en puntos: desempata quien tenga más exactos.</p>
-    ${cerradas.length?`<div class="sec"><h2>Cerradas</h2></div>${cerradas.map(tarjetaCerrada).join("")}`:""}
-    <button class="logout" id="porraSalir">Cerrar sesión de la porra</button>`;
+    ${cerradas.length?`<div class="sec"><h2>Cerradas</h2></div>${cerradas.map(tarjetaCerrada).join("")}`:""}`;
 }
 async function enviarPorra(form){
   const fd=Object.fromEntries(new FormData(form)); const err=$("#pErr"); const btn=form.querySelector("button[type=submit]");
   err.textContent=""; btn.disabled=true;
-  try{ const r=await api("/api/porra",{method:"POST",body:JSON.stringify({accion:porraModo==="nuevo"?"unirse":"entrar",...fd})});
-    ls.set("porra_user",r); toast(porraModo==="nuevo"?`Bienvenido a la porra, ${r.nombre}`:`Hola de nuevo, ${r.nombre}`);
-    porraDatos={}; pintar(false); cargarPorra();
+  try{ const r=await api("/api/porra",{method:"POST",body:JSON.stringify({accion:"registrar",nombre:fd.nombre})});
+    ls.set("porra_user",r); toast(`¡Dentro, ${r.nombre}!`); porraDatos={}; pintar(false); cargarPorra();
   }catch(e){ err.textContent=e.message; btn.disabled=false; }
+}
+function cambiarNombre(){
+  const s=porraSesion();
+  abrirSheet(`<div class="rhead"><div><b>Tu nombre en la porra</b><span>Así te verán los demás en la clasificación.</span></div></div>
+    <form id="fNombre" autocomplete="off"><label class="fld"><span>Nombre</span><input name="nombre" required maxlength="20" value="${esc(s.nombre)}"></label>
+    <button class="btn" type="submit">Guardar</button><p class="err" id="nErr"></p></form>`);
+}
+async function guardarNombre(form){
+  const s=porraSesion(), nombre=new FormData(form).get("nombre"), err=$("#nErr");
+  try{ const r=await api("/api/porra",{method:"POST",body:JSON.stringify({accion:"renombrar",uid:s.uid,token:s.token,nombre})});
+    ls.set("porra_user",{...s,nombre:r.nombre}); cerrarSheet(); toast("Nombre cambiado"); cargarPorra();
+  }catch(e){ err.textContent=e.message; }
 }
 async function guardarPick(pid, btn){
   const s=porraSesion(), b=borrador[pid]; btn.disabled=true; btn.textContent="Guardando…";
   try{ await api("/api/porra",{method:"POST",body:JSON.stringify({accion:"pronosticar",uid:s.uid,token:s.token,g:EQUIPOS[estado.eq].grupo,partidoId:pid,l:b.l,v:b.v})});
     toast(`Pronóstico guardado: ${b.l}-${b.v}`); await cargarPorra();
-  }catch(e){ toast(e.message); if(/Sesión/.test(e.message)){ ls.del("porra_user"); pintar(false);} else { btn.disabled=false; btn.textContent="Reintentar"; } }
+  }catch(e){ toast(/Sesión/.test(e.message)?"Vuelve a poner tu nombre para seguir":e.message); if(/Sesión/.test(e.message)){ ls.del("porra_user"); pintar(false);} else { btn.disabled=false; btn.textContent="Reintentar"; } }
 }
 
 /* ---------------- Pintado general ---------------- */
@@ -794,9 +800,9 @@ document.addEventListener("click",e=>{
   const md=t.closest("[data-modo]"); if(md){ porraModo=md.dataset.modo; pintar(false); return; }
   const st=t.closest("[data-st]"); if(st){ const [pid,lado,dl]=st.dataset.st.split(":"); const b=borrador[pid]; b[lado]=Math.max(0,Math.min(30,b[lado]+Number(dl))); if(navigator.vibrate) navigator.vibrate(8); pintar(false); return; }
   const sv=t.closest("[data-save]"); if(sv){ guardarPick(Number(sv.dataset.save), sv); return; }
-  if(t.id==="porraSalir"){ ls.del("porra_user"); porraDatos={}; borrador={}; pintar(false); }
+  if(t.id==="cambiarNombre"){ cambiarNombre(); }
 });
-document.addEventListener("submit",e=>{ if(e.target.id==="fPorra"){ e.preventDefault(); enviarPorra(e.target); } });
+document.addEventListener("submit",e=>{ if(e.target.id==="fPorra"){ e.preventDefault(); enviarPorra(e.target); } if(e.target.id==="fNombre"){ e.preventDefault(); guardarNombre(e.target); } });
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ Object.keys(EQUIPOS).forEach(k=>cargar(k)); if(estado.tab==="por") cargarPorra(); } });
 marcarUI();
 if(estado.tab==="por"){ pintar(false); cargarPorra(); }

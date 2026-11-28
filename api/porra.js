@@ -19,6 +19,8 @@ module.exports = async (req, res) => {
     }
     if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
     const b = await cuerpo(req);
+    if (b.accion === "registrar") return res.status(200).json(await porra.registrar(b));
+    if (b.accion === "renombrar") return res.status(200).json(await porra.renombrar(b));
     if (b.accion === "unirse") return res.status(200).json(await porra.unirse(b));
     if (b.accion === "entrar") return res.status(200).json(await porra.entrar(b));
     if (b.accion === "borrar") return res.status(200).json(await porra.borrarUsuario(b));
