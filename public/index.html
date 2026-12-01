@@ -12,16 +12,16 @@
 <link rel="apple-touch-icon" href="/icon-180.png?v=3">
 <link rel="icon" href="/icon-180.png?v=3">
 <link rel="manifest" href="/manifest.webmanifest?v=3">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(/fonts/barlow-800.woff2) format("woff2")}
 :root{
   --bg:#f2f2f5; --card:#ffffff; --card2:#f1f1f4; --line:#ececf0;
   --txt:#141418; --mut:#6e6e78; --win:#16a34a; --loss:#dc2626;
   --acc:#facc15; --acct:#a16207; --on:#141414; --tint:#fef9c3;
   --disp:"Barlow Condensed","SF Pro Display",system-ui,sans-serif;
-  --body:"Inter",-apple-system,system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
   --ease:cubic-bezier(.22,.8,.24,1);
   --sh:0 1px 2px rgba(20,20,30,.05),0 4px 14px -8px rgba(20,20,30,.12);
 }
@@ -270,6 +270,15 @@ nav button{font-size:9.5px!important}
 .psub button{border:0;background:transparent;padding:10px 0;border-radius:9px;font:800 15px/1 var(--disp);letter-spacing:.05em;text-transform:uppercase;color:var(--mut);transition:background .25s,color .25s}
 .psub button.on{background:var(--card);color:var(--txt);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .psub i{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:var(--on);font:700 11px/1 var(--body);margin-left:4px;vertical-align:1px}
+
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.way{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;background:var(--card);box-shadow:var(--sh);text-decoration:none;color:var(--txt);font:700 12px/1.1 var(--body)}
+.way svg{width:22px;height:22px;color:var(--acct)}
+.near{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid var(--line);font-size:13px}
+.near:first-child{border-top:0}
+.near span{color:var(--mut);font-size:12px;white-space:nowrap}
+.tip{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--tint);font-size:12.5px}
+.tip b{font:800 20px/1 var(--disp)}
 </style>
 </head>
 <body>
@@ -401,7 +410,7 @@ function bloqueNext(p,id){
       <div class="hour"><b>${f.sinHora?"--:--":f.h}</b><span>${esc(f.d)}</span></div>
       <div class="tside ${!local?"me":""}">${cr(p.escudoVisitante)}<b>${esc(nombre(p.visitante))}</b></div>
     </div>
-    <div class="ft"><div><b>${esc(p.campo||"Campo por confirmar")}</b><br>${esc(p.direccion||"")}</div><a class="go" href="${mapa(p)}" target="_blank" rel="noopener">${SVG.pin}Cómo llegar</a></div>
+    <div class="ft"><div><b>${esc(p.campo||"Campo por confirmar")}</b><br>${esc(p.direccion||"")}</div><button class="go" data-llegar="${p.id}" style="border:0">${SVG.pin}Cómo llegar</button></div>
     <div class="wx" id="wx"><div class="wt"><span>Mirando al cielo…</span></div></div>
     <div class="acts">
       <button class="act" data-rival="${local?p.idVisitante:p.idLocal}">${SVG.eye}Ver rival</button>
@@ -429,7 +438,7 @@ function item(p,id){
   const rival = p.idLocal===id ? p.idVisitante : p.idLocal;
   const abajo = p.jugado
     ? `<div class="sub"><button class="share" data-share="${p.id}">${SVG.share}Compartir resultado</button><button class="share" data-rival="${rival}">${SVG.eye}Rival</button></div>`
-    : `<div class="sub"><span class="v">${esc(p.campo||"Campo por confirmar")} · ${esc(p.direccion||"")}</span><a class="lnk" href="${mapa(p)}" target="_blank" rel="noopener">${SVG.pin}Cómo llegar</a></div>`;
+    : `<div class="sub"><span class="v">${esc(p.campo||"Campo por confirmar")} · ${esc(p.direccion||"")}</span><button class="lnk" data-llegar="${p.id}" style="border:0;background:none;padding:0">${SVG.pin}Cómo llegar</button></div>`;
   return `<div class="mt">
     <div class="top2"><span>Jornada ${p.jornada} · ${esc(f.d)}${p.jugado?"":` · <span class="h">${esc(f.sinHora?"Hora por confirmar":f.h)}</span>`}</span>${estadoTxt}</div>
     <div class="tn ${vw?"lo":""} ${p.idLocal===id?"cl":""}">${cr(p.escudoLocal,"s")}<b>${esc(nombre(p.local))}</b></div>
@@ -626,14 +635,14 @@ async function compartir(pid){
   try{ g.save(); g.beginPath(); g.roundRect(80,80,150,150,36); g.clip(); g.drawImage(logo,80,80,150,150); g.restore(); }catch(e){}
   g.fillStyle=on; g.textBaseline="alphabetic";
   g.font="800 64px 'Barlow Condensed', sans-serif"; g.fillText("CLARET A",260,150);
-  g.font="600 34px Inter, sans-serif"; g.globalAlpha=.8; g.fillText(`${EQUIPOS[estado.eq].corto.toUpperCase()} · JORNADA ${p.jornada}`,260,200); g.globalAlpha=1;
+  g.font="600 34px -apple-system, system-ui, sans-serif"; g.globalAlpha=.8; g.fillText(`${EQUIPOS[estado.eq].corto.toUpperCase()} · JORNADA ${p.jornada}`,260,200); g.globalAlpha=1;
   const r=res(p,id); g.font="800 150px 'Barlow Condensed', sans-serif"; g.textAlign="center";
   g.fillText(r==="W"?"¡VICTORIA!":r==="L"?"DERROTA":"EMPATE",W/2,470);
   g.font="800 300px 'Barlow Condensed', sans-serif"; g.fillText(`${p.golesLocal} - ${p.golesVisitante}`,W/2,800);
   const linea=(t,y)=>{ g.font="800 60px 'Barlow Condensed', sans-serif"; let s=nombre(t).toUpperCase(); while(g.measureText(s).width>900&&s.length>4) s=s.slice(0,-2)+"…"; g.fillText(s,W/2,y); };
-  linea(p.local,940); g.font="600 36px Inter, sans-serif"; g.globalAlpha=.7; g.fillText("vs",W/2,995); g.globalAlpha=1; linea(p.visitante,1070);
-  g.font="600 32px Inter, sans-serif"; g.globalAlpha=.8; g.fillText(`${fecha(p.fecha).d} · ${p.campo||""}`.slice(0,60),W/2,1180);
-  g.font="700 30px Inter, sans-serif"; g.globalAlpha=.6; g.fillText("claret-ecm.vercel.app",W/2,1270); g.globalAlpha=1;
+  linea(p.local,940); g.font="600 36px -apple-system, system-ui, sans-serif"; g.globalAlpha=.7; g.fillText("vs",W/2,995); g.globalAlpha=1; linea(p.visitante,1070);
+  g.font="600 32px -apple-system, system-ui, sans-serif"; g.globalAlpha=.8; g.fillText(`${fecha(p.fecha).d} · ${p.campo||""}`.slice(0,60),W/2,1180);
+  g.font="700 30px -apple-system, system-ui, sans-serif"; g.globalAlpha=.6; g.fillText("claret-ecm.vercel.app",W/2,1270); g.globalAlpha=1;
   const blob=await new Promise(ok=>c.toBlob(ok,"image/png"));
   const file=new File([blob],`claret-j${p.jornada}.png`,{type:"image/png"});
   const texto=`${nombre(p.local)} ${p.golesLocal}-${p.golesVisitante} ${nombre(p.visitante)} · Jornada ${p.jornada}`;
@@ -868,6 +877,58 @@ async function pruebaAviso(){
 $("#avisosBtn").onclick=abrirAvisos;
 document.addEventListener("click",e=>{ const id=e.target.id; if(id==="avOn") activarAvisos(); else if(id==="avOff") desactivarAvisos(); else if(id==="avTest") pruebaAviso(); });
 marcarCampana();
+
+/* ---------------- Cómo llegar ---------------- */
+const ICO_W = {
+  car:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M5 12h14"/></svg>`,
+  bus:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l1-4M16 21l-1-4"/><circle cx="8.5" cy="14" r=".8"/><circle cx="15.5" cy="14" r=".8"/></svg>`,
+  walk:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M10 22l2-7-3-3 1-5 4 3 3 1M9 12l-3 2"/></svg>`,
+};
+const distM=(a,b,c,d)=>{const R=6371e3,r=x=>x*Math.PI/180;const h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(h)));};
+async function cercanos(p){
+  const key=`near_${p.lat.toFixed(4)}_${p.lon.toFixed(4)}`, c=ls.get(key,null);
+  if(c&&Date.now()-c.t<30*864e5) return c.v;
+  const q=`[out:json][timeout:12];(node(around:900,${p.lat},${p.lon})[railway=station];node(around:900,${p.lat},${p.lon})[station=subway];node(around:500,${p.lat},${p.lon})[amenity=parking];way(around:500,${p.lat},${p.lon})[amenity=parking];);out center 60;`;
+  const r=await fetch("https://overpass-api.de/api/interpreter?data="+encodeURIComponent(q)); if(!r.ok) throw new Error("overpass");
+  const els=(await r.json()).elements||[];
+  const pos=e=>e.lat!=null?[e.lat,e.lon]:e.center?[e.center.lat,e.center.lon]:null;
+  const vistos=new Set(), trans=[], park=[];
+  for(const e of els){ const pp=pos(e); if(!pp) continue; const t=e.tags||{}; const d=distM(p.lat,p.lon,pp[0],pp[1]);
+    if(t.amenity==="parking"){ if(t.access==="private") continue; park.push({n:t.name||"Aparcamiento",d,pago:t.fee==="yes"}); continue; }
+    const n=t.name; if(!n||vistos.has(n)) continue; vistos.add(n);
+    const tipo=t.station==="subway"||/metro/i.test(t.network||"")?"Metro":/cercan/i.test(t.network||"")||t.train==="yes"?"Cercanías":"Estación";
+    trans.push({n,d,tipo});
+  }
+  const v={trans:trans.sort((a,b)=>a.d-b.d).slice(0,3), park:park.sort((a,b)=>a.d-b.d).slice(0,2)};
+  ls.set(key,{t:Date.now(),v}); return v;
+}
+function comoLlegar(pid){
+  const d=datos[estado.eq]&&datos[estado.eq].data; if(!d) return;
+  const p=todos(d).find(x=>x.id===pid); if(!p) return;
+  const f=fecha(p.fecha);
+  const dest=p.lat&&p.lon?`${p.lat},${p.lon}`:encodeURIComponent(p.direccion||p.campo||"");
+  const am=flg=>`https://maps.apple.com/?daddr=${dest}&dirflg=${flg}`;
+  let llegada="";
+  if(!f.sinHora){ const t=new Date(f.ts-20*60e3); llegada=`<div class="tip"><b>${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}</b><span>Hora de llegada recomendada (20 min antes del partido). El mapa te dice cuándo salir con el tráfico de ese momento.</span></div>`; }
+  abrirSheet(`<div class="rhead"><div><b>${esc(p.campo||"Campo")}</b><span>${esc(p.direccion||"")}</span></div></div>
+    <div class="ways">
+      <a class="way" href="${am("d")}" target="_blank" rel="noopener">${ICO_W.car}En coche</a>
+      <a class="way" href="${am("r")}" target="_blank" rel="noopener">${ICO_W.bus}Transporte</a>
+      <a class="way" href="${am("w")}" target="_blank" rel="noopener">${ICO_W.walk}Andando</a>
+    </div>
+    ${llegada}
+    <div class="sec"><h2>Cerca del campo</h2></div>
+    <div class="list" id="nearBox"><div class="near"><span>Buscando metro y aparcamientos…</span></div></div>
+    <p class="note" style="text-align:center"><a href="https://www.google.com/maps/dir/?api=1&destination=${dest}" target="_blank" rel="noopener" style="color:var(--mut)">Abrir en Google Maps</a></p>`);
+  if(!p.lat||!p.lon){ $("#nearBox").innerHTML=`<div class="near"><span>Sin coordenadas para este campo.</span></div>`; return; }
+  cercanos(p).then(v=>{ const box=$("#nearBox"); if(!box) return;
+    const fila=(a,b)=>`<div class="near"><div>${a}</div><span>${b}</span></div>`;
+    const m=x=>x<1000?`${Math.round(x/10)*10} m`:`${(x/1000).toFixed(1).replace(".",",")} km`;
+    const rows=[...v.trans.map(t=>fila(`<b>${esc(t.tipo)}</b> · ${esc(t.n)}`,`${m(t.d)} · ${Math.max(1,Math.round(t.d/80))} min andando`)), ...v.park.map(k=>fila(`<b>Parking</b> · ${esc(k.n)}${k.pago?" (de pago)":""}`,m(k.d)))];
+    box.innerHTML=rows.join("")||`<div class="near"><span>No hay metro ni aparcamientos registrados a menos de 900 m.</span></div>`;
+  }).catch(()=>{ const box=$("#nearBox"); if(box) box.innerHTML=`<div class="near"><span>No se pudo consultar ahora. Usa los botones de arriba.</span></div>`; });
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-llegar]"); if(b){ e.preventDefault(); comoLlegar(Number(b.dataset.llegar)); } });
 
 </script>
 </body>
