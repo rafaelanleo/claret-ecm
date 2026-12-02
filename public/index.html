@@ -279,6 +279,57 @@ nav button{font-size:9.5px!important}
 .near span{color:var(--mut);font-size:12px;white-space:nowrap}
 .tip{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--tint);font-size:12.5px}
 .tip b{font:800 20px/1 var(--disp)}
+
+.st-hero{margin-top:12px;border-radius:18px;padding:14px;background:var(--acc);color:var(--on);box-shadow:var(--sh);position:relative;overflow:hidden}
+.st-hero::before{content:"";position:absolute;right:-50px;top:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.18)}
+.st-hero .k{position:relative;font:700 10.5px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.rec{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0}
+.rec div{text-align:center}
+.rec b{display:block;font:800 46px/1 var(--disp)}
+.rec span{font:700 10px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.st-hero-f{position:relative;display:flex;justify-content:space-around;border-top:1px solid rgba(0,0,0,.12);padding-top:9px;font-size:12.5px}
+.st-hero-f b{font:800 17px/1 var(--disp)}
+.card2{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:14px}
+.gg{display:flex;align-items:flex-end;justify-content:space-between}
+.gg b{display:block;font:800 40px/1 var(--disp)}
+.gg b.a{color:var(--acct)}
+.gg span{font:600 11px/1 var(--body);color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.vs2{font:800 18px/1 var(--disp);color:var(--mut);padding-bottom:16px}
+.split{height:12px;border-radius:6px;background:#d4d4d8;overflow:hidden;margin-top:10px}
+.split i{display:block;height:100%;background:var(--acc);border-radius:6px 0 0 6px}
+.cmprow{display:flex;justify-content:space-between;align-items:flex-end}
+.cmprow b{display:block;font:800 17px/1 var(--disp);text-transform:uppercase}
+.cmprow span{font-size:11.5px;color:var(--mut)}
+.cmprow .nums{text-align:right}
+.cmprow .nums b{font-size:24px}
+.cmprow .nums b.a{color:var(--acct)}
+.cmp{margin-top:7px;display:grid;gap:4px}
+.cmpb{height:9px;border-radius:5px;background:var(--card2);overflow:hidden}
+.cmpb i{display:block;height:100%;border-radius:5px;background:var(--acc)}
+.cmpb.ref i{background:#d4d4d8}
+.lg2{display:flex;gap:14px;justify-content:center;font-size:10.5px;color:var(--mut);margin-top:12px}
+.lg2 i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.pp{display:grid;grid-template-columns:28px 28px 1fr auto;align-items:center;gap:9px;padding:10px 12px;border-top:1px solid var(--line)}
+.pp:first-child{border-top:0}
+.jj{font:800 13px/1 var(--disp);color:var(--mut)}
+.ppn{min-width:0}
+.ppn b{display:block;font:700 13.5px/1.1 var(--disp);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppb{display:grid;gap:3px;margin-top:5px}
+.ppb i{display:block;height:5px;border-radius:3px;min-width:3px}
+.ppb i.f{background:var(--acc)}.ppb i.c{background:#d4d4d8}
+.pill2{font:800 16px/1 var(--disp);padding:6px 9px;border-radius:9px;color:#fff;min-width:48px;text-align:center}
+.pill2.W{background:var(--win)}.pill2.D{background:#9ca3af}.pill2.L{background:var(--loss)}
+/* OptaClaret */
+.opta{margin-top:10px;padding:10px;border-radius:12px;background:var(--card2)}
+.opta .oh{display:flex;justify-content:space-between;align-items:center;font:700 11px/1 var(--body);color:var(--mut)}
+.opta .oh b{font:800 14px/1 var(--disp);letter-spacing:.04em;color:var(--txt);text-transform:uppercase}
+.obar{display:flex;height:22px;border-radius:7px;overflow:hidden;margin:8px 0 6px;font:700 10.5px/22px var(--body);color:#fff;text-align:center}
+.obar i{font-style:normal;white-space:nowrap;overflow:hidden}
+.obar .w{background:var(--win)}.obar .d{background:#9ca3af}.obar .l{background:var(--loss)}
+.ofoot{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.ofoot b{font:800 17px/1 var(--disp)}
+.ouse{border:0;background:var(--card);border-radius:8px;padding:6px 9px;font:700 11px/1 var(--body);color:var(--acct);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.oconf{font:600 10.5px/1 var(--body);color:var(--mut)}
 </style>
 </head>
 <body>
@@ -557,69 +608,77 @@ function clasificacionHasta(d, n){
   }
   return Object.values(t).sort((x,y)=>y.pts-x.pts||(y.gf-y.gc)-(x.gf-x.gc)||y.gf-x.gf);
 }
-function graficoGoles(ps,id){
-  const W=340,H=150,pad=22, n=ps.length; if(!n) return "";
-  const vals=ps.map(p=>({gf:p.idLocal===id?p.golesLocal:p.golesVisitante, gc:p.idLocal===id?p.golesVisitante:p.golesLocal, j:p.jornada}));
-  const max=Math.max(4,...vals.map(v=>Math.max(v.gf,v.gc)));
-  const mid=H/2, sc=(mid-pad)/max, bw=Math.min(26,(W-20)/n*0.55);
-  const step=(W-20)/n;
-  let s=`<line x1="10" x2="${W-10}" y1="${mid}" y2="${mid}" stroke="#e4e4e7"/>`;
-  vals.forEach((v,i)=>{ const x=10+step*i+step/2-bw/2;
-    s+=`<rect x="${x}" y="${mid-v.gf*sc}" width="${bw}" height="${Math.max(v.gf*sc,0.5)}" rx="4" fill="var(--acc)"/>`;
-    s+=`<rect x="${x}" y="${mid}" width="${bw}" height="${Math.max(v.gc*sc,0.5)}" rx="4" fill="#a1a1aa"/>`;
-    s+=`<text x="${x+bw/2}" y="${mid-v.gf*sc-4}" font-size="11" font-weight="700" text-anchor="middle" fill="#141418">${v.gf}</text>`;
-    s+=`<text x="${x+bw/2}" y="${mid+v.gc*sc+12}" font-size="11" font-weight="700" text-anchor="middle" fill="#6e6e78">${v.gc}</text>`;
-    s+=`<text x="${x+bw/2}" y="${H-2}" font-size="9.5" text-anchor="middle" fill="#6e6e78">J${v.j}</text>`;
-  });
-  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}">${s}</svg><div class="lg"><span><i style="background:var(--acc)"></i>Marcados</span><span><i style="background:#a1a1aa"></i>Recibidos</span></div></div>`;
-}
-function graficoPuesto(d,id){
+function rankDe(d,id,fn,asc){ const t=d.clasificacion.filter(c=>c.pj>0).map(c=>({id:c.idEquipo,v:fn(c)})).sort((x,y)=>asc?x.v-y.v:y.v-x.v); const i=t.findIndex(x=>x.id===id); return {pos:i+1,de:t.length}; }
+function puestoPorJornada(d,id){
   const nums=d.jornadas.filter(j=>j.partidos.some(p=>p.jugado)).map(j=>j.numero);
-  if(nums.length<1) return "";
-  const total=d.clasificacion.length||8;
-  const pts=nums.map(n=>({n,pos:clasificacionHasta(d,n).findIndex(x=>x.id===id)+1}));
-  const W=340,H=140,l=24,r=12,t=14,b=22;
-  const x=i=>pts.length===1?(W/2):l+(W-l-r)*i/(pts.length-1), y=p=>t+(H-t-b)*(p-1)/Math.max(1,total-1);
-  let s="";
-  for(let p=1;p<=total;p++) s+=`<line x1="${l}" x2="${W-r}" y1="${y(p)}" y2="${y(p)}" stroke="#f1f1f4"/><text x="${l-8}" y="${y(p)+3.5}" font-size="9.5" text-anchor="end" fill="#a1a1aa">${p}º</text>`;
-  s+=`<polyline points="${pts.map((p,i)=>`${x(i)},${y(p.pos)}`).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
-  pts.forEach((p,i)=>{ s+=`<circle cx="${x(i)}" cy="${y(p.pos)}" r="5" fill="#fff" stroke="var(--acc)" stroke-width="3"/><text x="${x(i)}" y="${H-4}" font-size="9.5" text-anchor="middle" fill="#6e6e78">J${p.n}</text>`; });
-  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}">${s}</svg></div><p class="note">Puesto al cerrar cada jornada, calculado con los resultados (victoria 2, empate 1). Puede diferir de ECM si hay sanciones o partidos aplazados.</p>`;
+  return nums.map(n=>({n,pos:clasificacionHasta(d,n).findIndex(x=>x.id===id)+1}));
+}
+function lineaPuesto(pts,total){
+  if(pts.length<2) return "";
+  const W=320,H=90,l=10,r=10,t=12,b=18;
+  const x=i=>l+(W-l-r)*i/(pts.length-1), y=p=>t+(H-t-b)*(p-1)/Math.max(1,total-1);
+  let s=`<polyline points="${pts.map((p,i)=>`${x(i)},${y(p.pos)}`).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach((p,i)=>{ s+=`<circle cx="${x(i)}" cy="${y(p.pos)}" r="${i===pts.length-1?6:4}" fill="${i===pts.length-1?"var(--acc)":"#fff"}" stroke="var(--acc)" stroke-width="3"/><text x="${x(i)}" y="${y(p.pos)-9}" font-size="10" font-weight="700" text-anchor="middle" fill="#141418">${p.pos}º</text><text x="${x(i)}" y="${H-3}" font-size="9.5" text-anchor="middle" fill="#8a8a93">J${p.n}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:auto">${s}</svg>`;
 }
 function vEst(d,cfg){
   const id=cfg.idEquipo;
   const jug=delEquipo(d,id).filter(p=>p.jugado).sort((a,b)=>fecha(a.fecha).ts-fecha(b.fecha).ts);
   if(!jug.length) return `<div class="empty">Aún no hay partidos jugados para sacar estadísticas.</div>`;
-  const gf=jug.reduce((s,p)=>s+(p.idLocal===id?p.golesLocal:p.golesVisitante),0);
-  const gc=jug.reduce((s,p)=>s+(p.idLocal===id?p.golesVisitante:p.golesLocal),0);
-  const n=jug.length, v=jug.filter(p=>res(p,id)==="W").length, e=jug.filter(p=>res(p,id)==="D").length, l=n-v-e;
-  const ceros=jug.filter(p=>(p.idLocal===id?p.golesVisitante:p.golesLocal)===0).length;
-  const dif=p=>(p.idLocal===id?p.golesLocal-p.golesVisitante:p.golesVisitante-p.golesLocal);
+  const mio=p=>p.idLocal===id?p.golesLocal:p.golesVisitante, suyo=p=>p.idLocal===id?p.golesVisitante:p.golesLocal;
+  const gf=jug.reduce((s,p)=>s+mio(p),0), gc=jug.reduce((s,p)=>s+suyo(p),0), n=jug.length;
+  const v=jug.filter(p=>res(p,id)==="W").length, e=jug.filter(p=>res(p,id)==="D").length, l=n-v-e;
+  const ceros=jug.filter(p=>suyo(p)===0).length;
+  const c=d.clasificacion.find(x=>x.idEquipo===id);
+  const f1=x=>(Math.round(x*10)/10).toString().replace(".",",");
+  const conPj=d.clasificacion.filter(x=>x.pj>0);
+  const mediaGF=conPj.length?conPj.reduce((s,x)=>s+x.gf/x.pj,0)/conPj.length:0;
+  const mediaGC=conPj.length?conPj.reduce((s,x)=>s+x.gc/x.pj,0)/conPj.length:0;
+  const ata=rankDe(d,id,x=>x.gf/x.pj,false), def=rankDe(d,id,x=>x.gc/x.pj,true);
+  const pctGF=gf+gc?Math.round(gf/(gf+gc)*100):50;
+  const evo=puestoPorJornada(d,id);
+  const mejorPos=evo.length?Math.min(...evo.map(x=>x.pos)):null;
+  const total=d.clasificacion.length||8;
+  const dif=p=>mio(p)-suyo(p);
   const mejor=[...jug].sort((a,b)=>dif(b)-dif(a))[0];
-  const marc=p=>`${nombre(p.local)} ${p.golesLocal}-${p.golesVisitante} ${nombre(p.visitante)}`;
-  const casa=jug.filter(p=>p.idLocal===id), fuera=jug.filter(p=>p.idVisitante===id);
-  const pts=arr=>arr.reduce((s,p)=>s+({W:2,D:1,L:0}[res(p,id)]),0);
-  const f1=x=>x.toFixed(1).replace(".",",");
-  return `<div class="sec"><h2>Goles</h2><span>${n} partido${n>1?"s":""} jugado${n>1?"s":""}</span></div>
-    <div class="grid3">
-      <div class="box"><b class="a">${gf}</b><span>A favor<br>${f1(gf/n)} por partido</span></div>
-      <div class="box"><b>${gc}</b><span>En contra<br>${f1(gc/n)} por partido</span></div>
-      <div class="box"><b style="color:${gf-gc>=0?"var(--win)":"var(--loss)"}">${gf-gc>0?"+":""}${gf-gc}</b><span>Diferencia</span></div>
-    </div>
-    <div class="grid4" style="margin-top:8px">
-      <div class="box"><b style="color:var(--win)">${v}</b><span>Victorias</span></div>
-      <div class="box"><b>${e}</b><span>Empates</span></div>
-      <div class="box"><b style="color:var(--loss)">${l}</b><span>Derrotas</span></div>
-      <div class="box"><b class="a">${ceros}</b><span>Porterías a cero</span></div>
-    </div>
-    <div class="sec"><h2>Partido a partido</h2></div>${graficoGoles(jug,id)}
-    <div class="sec"><h2>Evolución en la tabla</h2></div>${graficoPuesto(d,id)}
-    <div class="sec"><h2>Curiosidades</h2></div>
-    <div class="list">
-      <div class="res-l" style="padding:10px 12px"><span>Mayor victoria</span><b>${dif(mejor)>0?esc(marc(mejor)):"Todavía ninguna"}</b></div>
-      <div class="res-l" style="padding:10px 12px"><span>En casa</span><b>${casa.length?`${pts(casa)} pts en ${casa.length} partido${casa.length>1?"s":""}`:"Sin partidos"}</b></div>
-      <div class="res-l" style="padding:10px 12px"><span>Fuera</span><b>${fuera.length?`${pts(fuera)} pts en ${fuera.length} partido${fuera.length>1?"s":""}`:"Sin partidos"}</b></div>
-    </div>`;
+  const barra=(val,ref,max)=>`<div class="cmp"><div class="cmpb"><i style="width:${Math.min(100,val/max*100)}%"></i></div><div class="cmpb ref"><i style="width:${Math.min(100,ref/max*100)}%"></i></div></div>`;
+  const maxA=Math.max(gf/n,mediaGF,1)*1.1, maxD=Math.max(gc/n,mediaGC,1)*1.1;
+  return `
+  <section class="st-hero">
+    <div class="k">${esc(cfg.cat)}</div>
+    <div class="rec"><div><b>${v}</b><span>Ganados</span></div><div><b>${e}</b><span>Empatados</span></div><div><b>${l}</b><span>Perdidos</span></div></div>
+    <div class="st-hero-f"><span>${c?`<b>${c.pos}º</b> de ${total}`:""}</span><span><b>${c?c.pts:"–"}</b> puntos</span><span><b>${n}</b> jugado${n>1?"s":""}</span></div>
+  </section>
+
+  <div class="sec"><h2>Goles</h2></div>
+  <section class="card2">
+    <div class="gg"><div><b class="a">${gf}</b><span>a favor</span></div><div class="vs2">${gf-gc>0?"+":""}${gf-gc}</div><div style="text-align:right"><b>${gc}</b><span>en contra</span></div></div>
+    <div class="split"><i style="width:${pctGF}%"></i></div>
+    <p class="note" style="margin:8px 0 0">De cada 10 goles en nuestros partidos, <b>${Math.round(pctGF/10)}</b> son del Claret.</p>
+  </section>
+
+  <div class="sec"><h2>Comparado con el grupo</h2><span>por partido</span></div>
+  <section class="card2">
+    <div class="cmprow"><div><b>Ataque</b><span>${ata.pos}º mejor de ${ata.de}</span></div><div class="nums"><b class="a">${f1(gf/n)}</b><span>media grupo ${f1(mediaGF)}</span></div></div>
+    ${barra(gf/n,mediaGF,maxA)}
+    <div class="cmprow" style="margin-top:14px"><div><b>Defensa</b><span>${def.pos}º mejor de ${def.de}</span></div><div class="nums"><b>${f1(gc/n)}</b><span>media grupo ${f1(mediaGC)}</span></div></div>
+    ${barra(gc/n,mediaGC,maxD)}
+    <div class="lg2"><span><i style="background:var(--acc)"></i>Claret</span><span><i style="background:#d4d4d8"></i>Media del grupo</span></div>
+  </section>
+
+  <div class="sec"><h2>Partido a partido</h2></div>
+  <div class="list">${[...jug].reverse().map(p=>{ const r=res(p,id), a=mio(p), b=suyo(p), mx=Math.max(a,b,1);
+    const rv=p.idLocal===id?{n:p.visitante,e:p.escudoVisitante}:{n:p.local,e:p.escudoLocal};
+    return `<div class="pp"><span class="jj">J${p.jornada}</span>${cr(rv.e,"s")}<div class="ppn"><b>${esc(nombre(rv.n))}</b><div class="ppb"><i class="f" style="width:${a/mx*100}%"></i><i class="c" style="width:${b/mx*100}%"></i></div></div><span class="pill2 ${r}">${a}-${b}</span></div>`;}).join("")}</div>
+
+  ${evo.length>=2?`<div class="sec"><h2>En la tabla</h2><span>${mejorPos?`mejor puesto: ${mejorPos}º`:""}</span></div><section class="card2">${lineaPuesto(evo,total)}<p class="note" style="margin:4px 0 0">Puesto al cerrar cada jornada (calculado con los resultados).</p></section>`:""}
+
+  <div class="sec"><h2>Datos curiosos</h2></div>
+  <div class="grid3">
+    <div class="box"><b class="a">${ceros}</b><span>Porterías<br>a cero</span></div>
+    <div class="box"><b>${dif(mejor)>0?`${mio(mejor)}-${suyo(mejor)}`:"–"}</b><span>Mayor<br>victoria</span></div>
+    <div class="box"><b>${Math.max(...jug.map(p=>mio(p)))}</b><span>Más goles<br>en un partido</span></div>
+  </div>`;
 }
 
 /* ---------------- Compartir resultado (imagen) ---------------- */
@@ -652,6 +711,40 @@ async function compartir(pid){
   }catch(e){ if(e.name!=="AbortError") toast("No se pudo compartir"); }
 }
 
+
+/* ---------------- OptaClaret: predicción por Poisson con goles propios y del rival ---------------- */
+function optaModelo(d, antesTs){
+  const st={}; let goles=0, apar=0;
+  for(const p of todos(d)){ if(!p.jugado) continue; if(antesTs && fecha(p.fecha).ts>=antesTs) continue;
+    for(const [t,gf,gc] of [[p.idLocal,p.golesLocal,p.golesVisitante],[p.idVisitante,p.golesVisitante,p.golesLocal]]){ const s=st[t]=st[t]||{pj:0,gf:0,gc:0}; s.pj++; s.gf+=gf; s.gc+=gc; goles+=gf; apar++; } }
+  const mu=apar?goles/apar:4; const K=2; // K: partidos "ficticios" de media para no exagerar con pocos datos
+  const fuerza=t=>{ const s=st[t]||{pj:0,gf:0,gc:0}; return { pj:s.pj, at:((s.gf+K*mu)/(s.pj+K))/mu, df:((s.gc+K*mu)/(s.pj+K))/mu }; };
+  return {mu,fuerza};
+}
+function optaPrediccion(d, p, id){
+  const ts=fecha(p.fecha).ts||Date.now();
+  const M=optaModelo(d, p.jugado?ts:null);
+  const L=M.fuerza(p.idLocal), V=M.fuerza(p.idVisitante);
+  const lL=Math.max(.2,M.mu*L.at*V.df), lV=Math.max(.2,M.mu*V.at*L.df);
+  const N=Math.ceil(Math.max(lL,lV)*3+8);
+  const pois=l=>{ const a=[Math.exp(-l)]; for(let k=1;k<=N;k++) a[k]=a[k-1]*l/k; return a; };
+  const A=pois(lL), B=pois(lV); let pl=0,pe=0,pv=0,best=[0,0],bp=-1;
+  for(let i=0;i<=N;i++) for(let j=0;j<=N;j++){ const q=A[i]*B[j]; if(i>j) pl+=q; else if(i<j) pv+=q; else pe+=q; if(q>bp){bp=q;best=[i,j];} }
+  const tot=pl+pe+pv; pl/=tot; pe/=tot; pv/=tot;
+  const esLocal=p.idLocal===id;
+  const minPj=Math.min(L.pj,V.pj);
+  const conf=minPj===0?"Muy poca información":minPj<=2?"Confianza baja":minPj<=4?"Confianza media":"Confianza alta";
+  return { win:esLocal?pl:pv, draw:pe, lose:esLocal?pv:pl, l:best[0], v:best[1], conf };
+}
+function optaHtml(o, pid, conBoton){
+  const pc=x=>Math.round(x*100);
+  const w=pc(o.win), dd=pc(o.draw), l=Math.max(0,100-w-dd);
+  const lab=(x,t)=>x>=14?`${t} ${x}%`:x>=7?`${x}%`:"";
+  return `<div class="opta"><div class="oh"><b>OptaClaret</b><span class="oconf">${o.conf}</span></div>
+    <div class="obar"><i class="w" style="width:${w}%">${lab(w,"Gana")}</i><i class="d" style="width:${dd}%">${lab(dd,"Empate")}</i><i class="l" style="width:${l}%">${lab(l,"Pierde")}</i></div>
+    <div class="ofoot"><span>Marcador más probable <b>${o.l}-${o.v}</b></span>${conBoton?`<button class="ouse" data-opta="${pid}:${o.l}:${o.v}">Usar</button>`:""}</div></div>`;
+}
+
 /* ---------------- Porra ---------------- */
 const porraSesion = () => ls.get("porra_user", null);
 let porraDatos = {}, porraModo = "nuevo", borrador = {};
@@ -669,7 +762,7 @@ async function cargarPorra(){
   if(estado.tab==="por") pintar(false);
 }
 function vPorraLogin(){
-  return `<section class="pz-hero"><div class="k">Porra del Claret A</div><h3>¿Quién la clava?</h3><p>Antes de cada partido, pon el resultado que crees. 3 puntos si clavas el marcador y 1 si aciertas quién gana o el empate. Sin dinero: solo gloria.</p></section>
+  return `<section class="pz-hero"><div class="k">Porra del Claret A</div><h3>¿Quién la clava?</h3><p>Antes de cada partido, pon el resultado que crees (OptaClaret te echa una mano con sus estadísticas). 3 puntos si clavas el marcador y 1 si aciertas quién gana o el empate. Sin dinero: solo gloria.</p></section>
   <div class="form-card">
     <form id="fPorra" autocomplete="off">
       <label class="fld"><span>¿Cómo te llamamos?</span><input name="nombre" required maxlength="20" placeholder="Ej.: Rafa (papá de Hugo)"></label>
@@ -692,6 +785,7 @@ function tarjetaAbierta(p,g){
       <div class="pzvs">vs</div>
       <div class="pzt ${p.idVisitante===id?"cl":""}">${cr(p.escudoVisitante)}<b>${esc(nombre(p.visitante))}</b></div>
     </div>
+    ${(()=>{const d=datos[estado.eq]&&datos[estado.eq].data; return d?optaHtml(optaPrediccion(d,p,id),p.id,true):"";})()}
     <div class="pzrow" style="margin-top:10px">${stepper("l")}<div></div>${stepper("v")}</div>
     <button class="btn save" data-save="${p.id}" ${cambiado?"":"disabled"}>${p.miPick?(cambiado?"Cambiar pronóstico":"Pronóstico guardado"):"Guardar pronóstico"}</button>
     <div class="foot2"><span>${p.votos} ${p.votos===1?"padre ha":"padres han"} votado</span>${p.miPick&&!cambiado?`<span class="okmsg">Tu pronóstico: ${p.miPick.l}-${p.miPick.v}</span>`:""}</div>
@@ -711,6 +805,7 @@ function tarjetaCerrada(p){
       <div class="pzt ${p.idVisitante===id?"cl":""}">${cr(p.escudoVisitante,"s")}<b>${esc(nombre(p.visitante))}</b></div>
     </div>
     ${mia}
+    ${(()=>{const d=datos[estado.eq]&&datos[estado.eq].data; if(!d) return ""; const o=optaPrediccion(d,p,id); return `<div class="mine" style="background:var(--card2)"><span>OptaClaret dijo <b>${o.l}-${o.v}</b></span>${p.jugado?`<span class="ptb ${((o.l===p.golesLocal&&o.v===p.golesVisitante)?"p3":Math.sign(o.l-o.v)===Math.sign(p.golesLocal-p.golesVisitante)?"p1":"")}">${(o.l===p.golesLocal&&o.v===p.golesVisitante)?"+3":Math.sign(o.l-o.v)===Math.sign(p.golesLocal-p.golesVisitante)?"+1":"+0"}</span>`:""}</div>`;})()}
     ${p.picks&&p.picks.length?`<details class="picks"><summary>Ver los ${p.picks.length} pronósticos</summary>${lista}</details>`:""}
   </div>`;
 }
@@ -731,6 +826,7 @@ function vPorra(cfg){
     ${sub==="apostar"
       ? (abiertas.length?abiertas.map(p=>tarjetaAbierta(p,cfg.grupo)).join(""):`<div class="empty" style="padding:24px">No hay partidos abiertos ahora mismo.</div>`)
       : `<div class="list" style="margin-top:2px"><div class="rk h"><div>#</div><div>Jugador</div><div>Exac.</div><div>Signo</div><div>Pts</div></div>${ranking||'<div class="empty" style="padding:16px">Nadie ha puntuado todavía.</div>'}</div>
+    ${(()=>{const d=datos[estado.eq]&&datos[estado.eq].data; if(!d) return ""; const jug=P.partidos.filter(p=>p.jugado); if(!jug.length) return ""; let pts=0,ex=0; for(const p of jug){ const o=optaPrediccion(d,p,EQUIPOS[estado.eq].idEquipo); if(o.l===p.golesLocal&&o.v===p.golesVisitante){pts+=3;ex++;} else if(Math.sign(o.l-o.v)===Math.sign(p.golesLocal-p.golesVisitante)) pts+=1; } return `<p class="note"><b>OptaClaret</b> (fuera de concurso) lleva ${pts} punto${pts===1?"":"s"} y ${ex} exacto${ex===1?"":"s"} en ${jug.length} partido${jug.length===1?"":"s"}.</p>`;})()}
     <p class="note">Marcador exacto: 3 puntos. Aciertas ganador o empate: 1 punto. Empate en puntos: desempata quien tenga más exactos.</p>
     ${cerradas.length?`<div class="sec"><h2>Partidos cerrados</h2></div>${cerradas.map(tarjetaCerrada).join("")}`:""}`}`;
 }
@@ -816,6 +912,7 @@ document.addEventListener("click",e=>{
   const ch=t.closest(".chip[data-j]"); if(ch){ estado.jornadaRes=Number(ch.dataset.j); pintar(true); return; }
   const ps=t.closest("[data-psub]"); if(ps){ estado.porraSub=ps.dataset.psub; pintar(true); return; }
   const md=t.closest("[data-modo]"); if(md){ porraModo=md.dataset.modo; pintar(false); return; }
+  const ou=t.closest("[data-opta]"); if(ou){ const [pid,l,v]=ou.dataset.opta.split(":"); borrador[pid]={l:+l,v:+v}; pintar(false); toast(`Marcador de OptaClaret: ${l}-${v}`); return; }
   const st=t.closest("[data-st]"); if(st){ const [pid,lado,dl]=st.dataset.st.split(":"); const b=borrador[pid]; b[lado]=Math.max(0,Math.min(30,b[lado]+Number(dl))); if(navigator.vibrate) navigator.vibrate(8); pintar(false); return; }
   const sv=t.closest("[data-save]"); if(sv){ guardarPick(Number(sv.dataset.save), sv); return; }
   if(t.id==="cambiarNombre"){ cambiarNombre(); }
