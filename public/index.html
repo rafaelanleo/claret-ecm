@@ -156,11 +156,12 @@ nav button.on{color:var(--on)}
 body.ben .act.dark{background:#fff;color:var(--acct)}
 .act svg{width:13px;height:13px}
 /* tiempo */
+.wx:empty{display:none}
 .wx{position:relative;display:flex;align-items:center;gap:10px;margin-top:9px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.35)}
 body.ben .wx{background:rgba(255,255,255,.16)}
 .wx svg{width:30px;height:30px;flex:none}
 .wx .wt{flex:1;min-width:0}
-.wx .wt b{display:block;font:800 15px/1.1 var(--disp);letter-spacing:.02em;text-transform:uppercase}
+.wx .wt b{display:block;font:800 24px/1 var(--disp);letter-spacing:.02em;text-transform:uppercase}
 .wx .wt span{font-size:11.5px;line-height:1.3;display:block;opacity:.9}
 .wx .pp{text-align:right;font:800 22px/1 var(--disp)}
 .wx .pp small{display:block;font:600 9.5px/1 var(--body);opacity:.8;text-transform:uppercase;letter-spacing:.05em}
@@ -445,9 +446,9 @@ async function pintarTiempo(p){
   try{
     const w=await tiempo(p); if(!$("#wx")) return;
     if(!w){ el.remove(); return; }
-    if(w.lejos){ el.innerHTML=`<div class="wt"><b>Previsión del tiempo</b><span>Disponible a partir del ${w.desde.getDate()} ${MESES[w.desde.getMonth()]}. De momento, rezad lo que sepáis.</span></div>`; return; }
-    el.innerHTML=`${iconoTiempo(w.code,w.prob)}<div class="wt"><b>${w.temp}º · ${w.prob>=50?"Lluvia probable":w.prob>=25?"Puede llover":"Sin lluvia"}${w.viento>=25?" · viento "+w.viento+" km/h":""}</b><span>${chiste(w)}${w.sinHora?" (previsión a media mañana, hora sin confirmar)":""}</span></div><div class="pp">${w.prob}%<small>lluvia</small></div>`;
-  }catch(e){ el.innerHTML=`<div class="wt"><span>No se pudo cargar el tiempo.</span></div>`; }
+    if(w.lejos){ el.innerHTML=`<div class="wt"><span>Previsión disponible a partir del ${w.desde.getDate()} ${MESES[w.desde.getMonth()]}</span></div>`; return; }
+    el.innerHTML=`${iconoTiempo(w.code,w.prob)}<div class="wt"><b>${w.temp}º</b></div><div class="pp">${w.prob}%<small>lluvia</small></div>`;
+  }catch(e){ el.remove(); }
 }
 
 /* ---------------- Partidos ---------------- */
@@ -462,7 +463,7 @@ function bloqueNext(p,id){
       <div class="tside ${!local?"me":""}">${cr(p.escudoVisitante)}<b>${esc(nombre(p.visitante))}</b></div>
     </div>
     <div class="ft"><div><b>${esc(p.campo||"Campo por confirmar")}</b><br>${esc(p.direccion||"")}</div><button class="go" data-llegar="${p.id}" style="border:0">${SVG.pin}Cómo llegar</button></div>
-    <div class="wx" id="wx"><div class="wt"><span>Mirando al cielo…</span></div></div>
+    <div class="wx" id="wx"></div>
     <div class="acts">
       <button class="act" data-rival="${local?p.idVisitante:p.idLocal}">${SVG.eye}Ver rival</button>
       <a class="act" href="/api/cal?g=${EQUIPOS[estado.eq].grupo}&id=${p.id}">${SVG.cal}Al calendario</a>
